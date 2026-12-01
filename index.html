@@ -208,6 +208,7 @@
         margin: 0;
         padding: 0;
         min-height: 100%;
+        overscroll-behavior-y: none;
         background-color: var(--bg);
         color: var(--ink);
         font-family: "Helvetica Neue", Helvetica, "Neue Haas Grotesk Display", Arial, sans-serif;
@@ -289,20 +290,24 @@
       .pull-chain {
         position: fixed;
         top: 0;
-        right: calc(var(--margin-edge) + env(safe-area-inset-right));
+        right: calc(var(--margin-edge) + env(safe-area-inset-right) - 22px);
         z-index: 20;
         appearance: none;
         border: 0;
         background: transparent;
         margin: 0;
-        padding: 0 12px 14px;
+        padding: 0 22px 26px;
         cursor: grab;
         touch-action: none;
         user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
         -webkit-tap-highlight-color: transparent;
         transform-origin: top center;
-        border-radius: 0 0 10px 10px;
-        outline-offset: 2px;
+        transform: rotate(var(--chain-angle, 0deg));
+        will-change: transform;
+        border-radius: 0 0 12px 12px;
+        outline-offset: -4px;
       }
 
       .pull-chain:active,
@@ -327,18 +332,14 @@
         }
       }
 
-      /* Inner moving assembly: crisp down-click + snappy mechanical spring return */
+      /* Inner moving assembly driven by 1:1 drag + damped spring physics */
       .pull-chain__cord {
         transform: translateY(var(--pull-y, 0px));
-        transition: transform 230ms cubic-bezier(0.18, 1.38, 0.32, 1);
+        will-change: transform;
       }
 
       .pull-chain.is-pulling .pull-chain__cord {
         transition: transform 72ms cubic-bezier(0.2, 0.9, 0.3, 1);
-      }
-
-      .pull-chain.is-dragging .pull-chain__cord {
-        transition: none;
       }
 
       .pull-chain__wire {
@@ -363,28 +364,11 @@
         transition: filter 120ms ease-out;
       }
 
-      .pull-chain:hover .pull-chain__cord {
-        transform: translateY(calc(var(--pull-y, 0px) + 3px));
-      }
-
-      .pull-chain.is-dragging:hover .pull-chain__cord,
-      .pull-chain.is-pulling:hover .pull-chain__cord {
-        transform: translateY(var(--pull-y, 0px));
-      }
-
-      /* Brisk damped pendulum settle after mechanical release */
-      @media (prefers-reduced-motion: no-preference) {
-        .pull-chain.is-swaying {
-          animation: chainSway 660ms cubic-bezier(0.22, 1, 0.36, 1);
+      @media (hover: hover) {
+        .pull-chain:not(.is-dragging):not(.is-pulling):not(.is-animating):hover .pull-chain__cord {
+          transform: translateY(3px);
+          transition: transform 150ms ease-out;
         }
-      }
-
-      @keyframes chainSway {
-        0%   { transform: rotate(0deg); }
-        20%  { transform: rotate(2deg); }
-        45%  { transform: rotate(-1.3deg); }
-        70%  { transform: rotate(0.6deg); }
-        100% { transform: rotate(0deg); }
       }
 
       /* Dual accessible labels switched cleanly via color-scheme without relying on JS */
@@ -542,43 +526,60 @@
             <stop offset="100%" style="stop-color: var(--weight-bot)" />
           </linearGradient>
           <clipPath id="belowCeiling">
-            <rect x="-12" y="1" width="46" height="160" />
+            <rect x="-32" y="1" width="86" height="240" />
           </clipPath>
         </defs>
         <!-- Tiny brass/metal ceiling eyelet anchored flush to the top browser edge -->
         <rect x="6.5" y="0" width="9" height="2.4" rx="1.2" class="pull-chain__bead" opacity="0.55" />
         <g clip-path="url(#belowCeiling)">
           <g class="pull-chain__cord">
-          <!-- Reserve beads tucked above y=0 emerge seamlessly when the chain is pulled down -->
-          <line x1="11" y1="-44" x2="11" y2="79" class="pull-chain__wire" />
-          <g class="pull-chain__beads">
-            <circle cx="11" cy="-38" r="1.65" class="pull-chain__bead" />
-            <circle cx="11" cy="-31" r="1.65" class="pull-chain__bead" />
-            <circle cx="11" cy="-24" r="1.65" class="pull-chain__bead" />
-            <circle cx="11" cy="-17" r="1.65" class="pull-chain__bead" />
-            <circle cx="11" cy="-10" r="1.65" class="pull-chain__bead" />
-            <circle cx="11" cy="-3" r="1.65" class="pull-chain__bead" />
-            <circle cx="11" cy="4" r="1.65" class="pull-chain__bead" />
-            <circle cx="11" cy="11" r="1.65" class="pull-chain__bead" />
-            <circle cx="11" cy="18" r="1.65" class="pull-chain__bead" />
-            <circle cx="11" cy="25" r="1.65" class="pull-chain__bead" />
-            <circle cx="11" cy="32" r="1.65" class="pull-chain__bead" />
-            <circle cx="11" cy="39" r="1.65" class="pull-chain__bead" />
-            <circle cx="11" cy="46" r="1.65" class="pull-chain__bead" />
-            <circle cx="11" cy="53" r="1.65" class="pull-chain__bead" />
-            <circle cx="11" cy="60" r="1.65" class="pull-chain__bead" />
-            <circle cx="11" cy="67" r="1.65" class="pull-chain__bead" />
-            <circle cx="11" cy="74" r="1.65" class="pull-chain__bead" />
-          </g>
-          <!-- Subtle specular glints on visible beads -->
-          <g class="pull-chain__hi">
-            <circle cx="10.4" cy="3.4" r="0.45" />
-            <circle cx="10.4" cy="17.4" r="0.45" />
-            <circle cx="10.4" cy="31.4" r="0.45" />
-            <circle cx="10.4" cy="45.4" r="0.45" />
-            <circle cx="10.4" cy="59.4" r="0.45" />
-            <circle cx="10.4" cy="73.4" r="0.45" />
-          </g>
+            <!-- Deep reserve of beads tucked above y=0 so even a long 90px pull feeds cleanly out of the top edge -->
+            <line x1="11" y1="-116" x2="11" y2="79" class="pull-chain__wire" />
+            <g class="pull-chain__beads">
+              <circle cx="11" cy="-108" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="-101" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="-94" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="-87" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="-80" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="-73" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="-66" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="-59" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="-52" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="-45" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="-38" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="-31" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="-24" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="-17" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="-10" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="-3" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="4" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="11" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="18" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="25" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="32" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="39" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="46" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="53" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="60" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="67" r="1.65" class="pull-chain__bead" />
+              <circle cx="11" cy="74" r="1.65" class="pull-chain__bead" />
+            </g>
+            <!-- Specular glints across both visible and reserve beads -->
+            <g class="pull-chain__hi">
+              <circle cx="10.4" cy="-94.6" r="0.45" />
+              <circle cx="10.4" cy="-80.6" r="0.45" />
+              <circle cx="10.4" cy="-66.6" r="0.45" />
+              <circle cx="10.4" cy="-52.6" r="0.45" />
+              <circle cx="10.4" cy="-38.6" r="0.45" />
+              <circle cx="10.4" cy="-24.6" r="0.45" />
+              <circle cx="10.4" cy="-10.6" r="0.45" />
+              <circle cx="10.4" cy="3.4" r="0.45" />
+              <circle cx="10.4" cy="17.4" r="0.45" />
+              <circle cx="10.4" cy="31.4" r="0.45" />
+              <circle cx="10.4" cy="45.4" r="0.45" />
+              <circle cx="10.4" cy="59.4" r="0.45" />
+              <circle cx="10.4" cy="73.4" r="0.45" />
+            </g>
           <!-- Minimalist turned-metal cylindrical pull weight -->
           <g class="pull-chain__weight">
             <rect x="8.8" y="77.5" width="4.4" height="3.2" rx="1.4" class="pull-chain__bead" />
@@ -708,25 +709,94 @@
         }
 
         /* ===================================================================
-           PHYSICAL PULL-CHAIN (TAP OR DRAG-DOWN TO PULL + SPRING SWAY)
+           PHYSICAL PULL-CHAIN (1:1 FINGER DRAG + TAP + SPRING PENDULUM PHYSICS)
            =================================================================== */
         if (chain) {
           let pointerId = null;
+          let startX = 0;
           let startY = 0;
           let maxDelta = 0;
           let toggledInDrag = false;
           let suppressNextClick = false;
-          let swayTimer = null;
-
           let pullTimer = null;
 
-          function playSway() {
-            if (reducedMotion.matches) return;
-            if (swayTimer !== null) clearTimeout(swayTimer);
-            chain.classList.remove('is-swaying');
-            void chain.offsetWidth;
-            chain.classList.add('is-swaying');
-            swayTimer = setTimeout(() => chain.classList.remove('is-swaying'), 700);
+          // Live physical state for spring retraction & pendulum sway
+          let pullY = 0;
+          let velY = 0;
+          let angle = 0;
+          let velAngle = 0;
+          let rafId = 0;
+          let lastTime = 0;
+
+          function renderChain() {
+            chain.style.setProperty('--pull-y', `${pullY.toFixed(2)}px`);
+            chain.style.setProperty('--chain-angle', `${angle.toFixed(2)}deg`);
+          }
+
+          function stopPhysics() {
+            if (rafId !== 0) {
+              cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+            chain.classList.remove('is-animating');
+          }
+
+          function stepPhysics(now) {
+            const dt = Math.min((now - lastTime) / 1000, 0.032);
+            lastTime = now;
+
+            // Vertical retraction spring (snappy mechanical return)
+            const accY = -420 * pullY - 28 * velY;
+            velY += accY * dt;
+            pullY += velY * dt;
+            if (pullY < -1.5) {
+              pullY = -1.5;
+              velY *= -0.25;
+            }
+
+            // Pendulum angular spring around ceiling grommet
+            const accA = -135 * angle - 6.2 * velAngle;
+            velAngle += accA * dt;
+            angle += velAngle * dt;
+
+            renderChain();
+
+            const settled =
+              Math.abs(pullY) < 0.08 &&
+              Math.abs(velY) < 0.5 &&
+              Math.abs(angle) < 0.05 &&
+              Math.abs(velAngle) < 0.35;
+
+            if (settled) {
+              pullY = 0;
+              velY = 0;
+              angle = 0;
+              velAngle = 0;
+              renderChain();
+              stopPhysics();
+            } else {
+              rafId = requestAnimationFrame(stepPhysics);
+            }
+          }
+
+          function launchSpringBack(extraAngleVel) {
+            if (reducedMotion.matches) {
+              pullY = 0;
+              angle = 0;
+              velY = 0;
+              velAngle = 0;
+              renderChain();
+              return;
+            }
+            stopPhysics();
+            if (typeof extraAngleVel === 'number') {
+              velAngle += extraAngleVel;
+            } else if (Math.abs(angle) < 1.2) {
+              velAngle += 26;
+            }
+            chain.classList.add('is-animating');
+            lastTime = performance.now();
+            rafId = requestAnimationFrame(stepPhysics);
           }
 
           function pullTapAnimation() {
@@ -734,39 +804,70 @@
               toggleColorScheme();
               return;
             }
+            stopPhysics();
             if (pullTimer !== null) clearTimeout(pullTimer);
             chain.classList.add('is-pulling');
-            chain.style.setProperty('--pull-y', '22px');
+            pullY = 24;
+            angle = 0;
+            renderChain();
+
             pullTimer = setTimeout(() => {
               pullTimer = null;
               toggleColorScheme();
               chain.classList.remove('is-pulling');
-              chain.style.setProperty('--pull-y', '0px');
-              playSway();
+              velY = 0;
+              velAngle = 28;
+              launchSpringBack(0);
             }, 72);
           }
 
+          // Block browser pull-to-refresh on touch devices while grabbing the chain
+          chain.addEventListener(
+            'touchmove',
+            (e) => {
+              if (pointerId !== null) e.preventDefault();
+            },
+            { passive: false }
+          );
+
           chain.addEventListener('pointerdown', (e) => {
             if (e.button !== 0 && e.pointerType === 'mouse') return;
+            stopPhysics();
+            if (pullTimer !== null) {
+              clearTimeout(pullTimer);
+              pullTimer = null;
+            }
             pointerId = e.pointerId;
+            startX = e.clientX;
             startY = e.clientY;
             maxDelta = 0;
             toggledInDrag = false;
+            velY = 0;
+            velAngle = 0;
             chain.classList.add('is-dragging');
-            chain.classList.remove('is-swaying', 'is-pulling');
+            chain.classList.remove('is-pulling');
             chain.setPointerCapture?.(e.pointerId);
           });
 
           chain.addEventListener('pointermove', (e) => {
             if (pointerId === null || e.pointerId !== pointerId) return;
-            const rawDelta = Math.max(0, e.clientY - startY);
-            if (rawDelta > maxDelta) maxDelta = rawDelta;
+            const dy = Math.max(0, e.clientY - startY);
+            const dx = e.clientX - startX;
+            if (dy > maxDelta) maxDelta = dy;
 
-            // Natural mechanical travel with crisp rubber-band tension past 22px
-            const travel = rawDelta <= 22 ? rawDelta : 22 + (rawDelta - 22) * 0.22;
-            chain.style.setProperty('--pull-y', `${Math.min(travel, 34).toFixed(1)}px`);
+            // True 1:1 follow up to 44px, then progressive mechanical spring resistance up to 88px
+            pullY = dy <= 44 ? dy : Math.min(88, 44 + (dy - 44) * 0.42);
 
-            if (!toggledInDrag && rawDelta >= 14) {
+            // Pivot naturally around the ceiling eyelet toward the user's finger
+            if (!reducedMotion.matches) {
+              const pivotLen = 96 + pullY;
+              const deg = (-Math.atan2(dx, pivotLen) * 180) / Math.PI * 0.85;
+              angle = Math.max(-18, Math.min(18, deg));
+            }
+            renderChain();
+
+            // Crisp mechanical detent at 28px pull triggers the light switch right in your hand
+            if (!toggledInDrag && pullY >= 28) {
               toggledInDrag = true;
               toggleColorScheme();
             }
@@ -778,24 +879,17 @@
             chain.classList.remove('is-dragging');
             chain.releasePointerCapture?.(e.pointerId);
 
-            if (toggledInDrag) {
+            if (toggledInDrag || maxDelta > 7) {
               suppressNextClick = true;
-              chain.style.setProperty('--pull-y', '0px');
-              playSway();
-              setTimeout(() => {
-                suppressNextClick = false;
-              }, 260);
-            } else if (maxDelta > 6) {
-              // Released before detent threshold — spring gently back without toggling
-              suppressNextClick = true;
-              chain.style.setProperty('--pull-y', '0px');
-              playSway();
+              launchSpringBack();
               setTimeout(() => {
                 suppressNextClick = false;
               }, 260);
             } else {
-              // Clean tap — let click handler run smooth tap-pull animation
-              chain.style.setProperty('--pull-y', '0px');
+              // Short clean tap — let the click handler perform the crisp tap-pull
+              pullY = 0;
+              angle = 0;
+              renderChain();
             }
           }
 
