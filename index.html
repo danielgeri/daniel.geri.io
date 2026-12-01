@@ -4,11 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var saved = localStorage.getItem('color-scheme');
+        if (saved === 'light' || saved === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
     <meta name="theme-color" content="#f9f8f5" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0d0d0e" media="(prefers-color-scheme: dark)" />
 
     <title>daniel.geri.io</title>
-    <meta name="description" content="daniel.geri.io — personal page of Daniel Geri." />
+    <meta name="description" content="daniel.geri.io — personal page and projects of Daniel Geri." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://daniel.geri.io/" />
 
@@ -17,7 +25,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://daniel.geri.io/" />
     <meta property="og:title" content="daniel.geri.io" />
-    <meta property="og:description" content="daniel.geri.io — personal page of Daniel Geri." />
+    <meta property="og:description" content="daniel.geri.io — personal page and projects of Daniel Geri." />
     <meta property="og:image" content="https://daniel.geri.io/og-image.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -26,7 +34,7 @@
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="daniel.geri.io" />
-    <meta name="twitter:description" content="daniel.geri.io — personal page of Daniel Geri." />
+    <meta name="twitter:description" content="daniel.geri.io — personal page and projects of Daniel Geri." />
     <meta name="twitter:image" content="https://daniel.geri.io/og-image.png" />
     <meta name="twitter:image:alt" content="daniel.geri.io in bold lowercase Helvetica with a subtle prismatic sweep" />
 
@@ -56,34 +64,136 @@
 
     <style>
       :root {
+        /* Base MUST stay light dark so CSS follows OS automatically even without JS */
         color-scheme: light dark;
 
-        /* Warm gallery paper (light) */
-        --bg: #f9f8f5;
-        --ink: #141413;
-        --s0: #c83e4d;
-        --s1: #d47a2c;
-        --s2: #a8921f;
-        --s3: #2a8a6d;
-        --s4: #2d6bb5;
-        --s5: #6e4db8;
-        --s6: #b84488;
+        /* Light gallery palette (default fallback) */
+        --bg-light: #f9f8f5;
+        --bg-dark: #0d0d0e;
+        --ink-light: #141413;
+        --ink-dark: #f3f2ee;
+        --muted-light: #64635e;
+        --muted-dark: #94938d;
+
+        --chain-wire-light: #8d8a82;
+        --chain-wire-dark: #747066;
+        --chain-bead-light: #595751;
+        --chain-bead-dark: #b6aa92;
+        --chain-hi-light: #c8c5bc;
+        --chain-hi-dark: #f2e8d0;
+        --weight-top-light: #5c5a54;
+        --weight-bot-light: #2b2a27;
+        --weight-top-dark: #dfd2b5;
+        --weight-bot-dark: #9c8c69;
+
+        --s0-light: #c83e4d;
+        --s1-light: #d47a2c;
+        --s2-light: #a8921f;
+        --s3-light: #2a8a6d;
+        --s4-light: #2d6bb5;
+        --s5-light: #6e4db8;
+        --s6-light: #b84488;
+
+        --s0-dark: #f27d89;
+        --s1-dark: #f4a96a;
+        --s2-dark: #e6d373;
+        --s3-dark: #6ad1ae;
+        --s4-dark: #73b3f2;
+        --s5-dark: #a68ef5;
+        --s6-dark: #e38ac4;
+
+        --bg: var(--bg-light);
+        --ink: var(--ink-light);
+        --muted: var(--muted-light);
+        --chain-wire: var(--chain-wire-light);
+        --chain-bead: var(--chain-bead-light);
+        --chain-hi: var(--chain-hi-light);
+        --weight-top: var(--weight-top-light);
+        --weight-bot: var(--weight-bot-light);
+        --weight-glow: transparent;
+        --s0: var(--s0-light);
+        --s1: var(--s1-light);
+        --s2: var(--s2-light);
+        --s3: var(--s3-light);
+        --s4: var(--s4-light);
+        --s5: var(--s5-light);
+        --s6: var(--s6-light);
         --focus-ring: #2d6bb5;
+        --margin-edge: clamp(1.25rem, 4.5vw, 3.5rem);
       }
 
+      /* Map manual <meta name="color-scheme"> override back to CSS color-scheme */
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+
+      :root:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
+
+      /* Fallback for browsers without light-dark() */
       @media (prefers-color-scheme: dark) {
-        :root {
-          /* Matte obsidian (dark) */
-          --bg: #0d0d0e;
-          --ink: #f3f2ee;
-          --s0: #f27d89;
-          --s1: #f4a96a;
-          --s2: #e6d373;
-          --s3: #6ad1ae;
-          --s4: #73b3f2;
-          --s5: #a68ef5;
-          --s6: #e38ac4;
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+          --bg: var(--bg-dark);
+          --ink: var(--ink-dark);
+          --muted: var(--muted-dark);
+          --chain-wire: var(--chain-wire-dark);
+          --chain-bead: var(--chain-bead-dark);
+          --chain-hi: var(--chain-hi-dark);
+          --weight-top: var(--weight-top-dark);
+          --weight-bot: var(--weight-bot-dark);
+          --weight-glow: rgba(235, 212, 162, 0.22);
+          --s0: var(--s0-dark);
+          --s1: var(--s1-dark);
+          --s2: var(--s2-dark);
+          --s3: var(--s3-dark);
+          --s4: var(--s4-dark);
+          --s5: var(--s5-dark);
+          --s6: var(--s6-dark);
           --focus-ring: #73b3f2;
+        }
+      }
+
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+        --bg: var(--bg-dark);
+        --ink: var(--ink-dark);
+        --muted: var(--muted-dark);
+        --chain-wire: var(--chain-wire-dark);
+        --chain-bead: var(--chain-bead-dark);
+        --chain-hi: var(--chain-hi-dark);
+        --weight-top: var(--weight-top-dark);
+        --weight-bot: var(--weight-bot-dark);
+        --weight-glow: rgba(235, 212, 162, 0.22);
+        --s0: var(--s0-dark);
+        --s1: var(--s1-dark);
+        --s2: var(--s2-dark);
+        --s3: var(--s3-dark);
+        --s4: var(--s4-dark);
+        --s5: var(--s5-dark);
+        --s6: var(--s6-dark);
+        --focus-ring: #73b3f2;
+      }
+
+      /* Native light-dark() automatically follows color-scheme on modern browsers */
+      @supports (color: light-dark(white, black)) {
+        :root {
+          --bg: light-dark(var(--bg-light), var(--bg-dark));
+          --ink: light-dark(var(--ink-light), var(--ink-dark));
+          --muted: light-dark(var(--muted-light), var(--muted-dark));
+          --chain-wire: light-dark(var(--chain-wire-light), var(--chain-wire-dark));
+          --chain-bead: light-dark(var(--chain-bead-light), var(--chain-bead-dark));
+          --chain-hi: light-dark(var(--chain-hi-light), var(--chain-hi-dark));
+          --weight-top: light-dark(var(--weight-top-light), var(--weight-top-dark));
+          --weight-bot: light-dark(var(--weight-bot-light), var(--weight-bot-dark));
+          --weight-glow: light-dark(transparent, rgba(235, 212, 162, 0.22));
+          --s0: light-dark(var(--s0-light), var(--s0-dark));
+          --s1: light-dark(var(--s1-light), var(--s1-dark));
+          --s2: light-dark(var(--s2-light), var(--s2-dark));
+          --s3: light-dark(var(--s3-light), var(--s3-dark));
+          --s4: light-dark(var(--s4-light), var(--s4-dark));
+          --s5: light-dark(var(--s5-light), var(--s5-dark));
+          --s6: light-dark(var(--s6-light), var(--s6-dark));
+          --focus-ring: light-dark(#2d6bb5, #73b3f2);
         }
       }
 
@@ -100,8 +210,208 @@
         min-height: 100%;
         background-color: var(--bg);
         color: var(--ink);
+        font-family: "Helvetica Neue", Helvetica, "Neue Haas Grotesk Display", Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
       }
 
+      /* Enable calm gallery room lighting transition only after first paint (no FOUC) */
+      html.is-ready,
+      html.is-ready body {
+        transition: background-color 340ms cubic-bezier(0.22, 1, 0.36, 1),
+                    color 340ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* Screen-reader only utility */
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      /* =====================================================================
+         TOP-LEFT WHISPER-QUIET CORNER INDEX
+         ===================================================================== */
+      .corner-index {
+        position: fixed;
+        top: calc(var(--margin-edge) + env(safe-area-inset-top));
+        left: calc(var(--margin-edge) + env(safe-area-inset-left));
+        z-index: 10;
+      }
+
+      .corner-index ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.42rem;
+      }
+
+      .corner-index a {
+        display: inline-block;
+        font-size: clamp(0.8125rem, 1.3vw, 0.875rem);
+        font-weight: 400;
+        letter-spacing: -0.01em;
+        line-height: 1.35;
+        color: var(--muted);
+        text-decoration: none;
+        padding: 0.08rem 0;
+        transition: color 180ms ease, transform 180ms ease;
+        border-radius: 3px;
+        outline-offset: 4px;
+      }
+
+      .corner-index a:hover {
+        color: var(--ink);
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .corner-index a:hover {
+          transform: translateX(2px);
+        }
+      }
+
+      .corner-index a:focus-visible {
+        color: var(--ink);
+        outline: 2px solid var(--focus-ring);
+      }
+
+      /* =====================================================================
+         TOP-RIGHT PHYSICAL BEADED PULL-CHAIN LIGHT SWITCH
+         ===================================================================== */
+      .pull-chain {
+        position: fixed;
+        top: 0;
+        right: calc(var(--margin-edge) + env(safe-area-inset-right));
+        z-index: 20;
+        appearance: none;
+        border: 0;
+        background: transparent;
+        margin: 0;
+        padding: 0 12px 14px;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        transform-origin: top center;
+        border-radius: 0 0 10px 10px;
+        outline-offset: 2px;
+      }
+
+      .pull-chain:active,
+      .pull-chain.is-dragging {
+        cursor: grabbing;
+      }
+
+      .pull-chain:focus-visible {
+        outline: 2px solid var(--focus-ring);
+      }
+
+      .pull-chain__svg {
+        display: block;
+        width: 22px;
+        height: 108px;
+        overflow: visible;
+      }
+
+      @media (max-height: 460px) {
+        .pull-chain__svg {
+          height: 78px;
+        }
+      }
+
+      /* Inner moving assembly: extra beads sit at y < 0 so pulling draws them smoothly out of the top edge */
+      .pull-chain__cord {
+        transform: translateY(var(--pull-y, 0px));
+        transition: transform 420ms cubic-bezier(0.22, 1.4, 0.36, 1);
+      }
+
+      .pull-chain.is-dragging .pull-chain__cord {
+        transition: none;
+      }
+
+      .pull-chain__wire {
+        stroke: var(--chain-wire);
+        stroke-width: 1.15;
+        transition: stroke 320ms ease;
+      }
+
+      .pull-chain__bead {
+        fill: var(--chain-bead);
+        transition: fill 320ms ease;
+      }
+
+      .pull-chain__hi {
+        fill: var(--chain-hi);
+        opacity: 0.72;
+        transition: fill 320ms ease;
+      }
+
+      .pull-chain__weight {
+        filter: drop-shadow(0 2px 5px var(--weight-glow));
+        transition: filter 320ms ease;
+      }
+
+      .pull-chain:hover .pull-chain__cord {
+        transform: translateY(calc(var(--pull-y, 0px) + 3px));
+      }
+
+      .pull-chain.is-dragging:hover .pull-chain__cord {
+        transform: translateY(var(--pull-y, 0px));
+      }
+
+      /* Subtle damped pendulum sway after release */
+      @media (prefers-reduced-motion: no-preference) {
+        .pull-chain.is-swaying {
+          animation: chainSway 1150ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+      }
+
+      @keyframes chainSway {
+        0%   { transform: rotate(0deg); }
+        18%  { transform: rotate(2.4deg); }
+        40%  { transform: rotate(-1.7deg); }
+        62%  { transform: rotate(0.95deg); }
+        82%  { transform: rotate(-0.35deg); }
+        100% { transform: rotate(0deg); }
+      }
+
+      /* Dual accessible labels switched cleanly via color-scheme without relying on JS */
+      .label-to-light {
+        display: none;
+      }
+
+      .label-to-dark {
+        display: inline;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .label-to-dark {
+          display: none;
+        }
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .label-to-light {
+          display: inline;
+        }
+      }
+
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .label-to-dark {
+        display: none;
+      }
+
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .label-to-light {
+        display: inline;
+      }
+
+      /* =====================================================================
+         BOTTOM-RIGHT MONUMENTAL POSTER WORDMARK + PRISM SWEEP
+         ===================================================================== */
       main {
         min-height: 100svh;
         min-height: 100dvh;
@@ -109,10 +419,10 @@
         display: grid;
         place-items: end;
         padding:
-          clamp(1.25rem, 4.5vw, 3.5rem)
-          calc(clamp(1.25rem, 4.5vw, 3.5rem) + env(safe-area-inset-right))
-          calc(clamp(1.25rem, 4.5vw, 3.5rem) + env(safe-area-inset-bottom))
-          calc(clamp(1.25rem, 4.5vw, 3.5rem) + env(safe-area-inset-left));
+          calc(var(--margin-edge) + env(safe-area-inset-top))
+          calc(var(--margin-edge) + env(safe-area-inset-right))
+          calc(var(--margin-edge) + env(safe-area-inset-bottom))
+          calc(var(--margin-edge) + env(safe-area-inset-left));
       }
 
       .mark-heading {
@@ -135,8 +445,6 @@
         color: var(--ink);
         white-space: nowrap;
         text-rendering: geometricPrecision;
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
         user-select: none;
         -webkit-tap-highlight-color: transparent;
         touch-action: manipulation;
@@ -172,7 +480,6 @@
         animation: prismSweep 1420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
       }
 
-      /* Use oklab interpolation when supported to avoid neutral-endpoint tint shifts */
       @supports (background-image: linear-gradient(in oklab, white, black)) {
         .mark.is-prism {
           background-image: linear-gradient(
@@ -210,6 +517,75 @@
     </style>
   </head>
   <body>
+    <!-- Whisper-quiet Swiss corner index -->
+    <nav class="corner-index" aria-label="Projects and links">
+      <ul>
+        <li><a href="https://hs.geri.io/">hs.geri.io</a></li>
+        <li><a href="https://www.disclosurepro.ai/">disclosurepro.ai</a></li>
+        <li><a href="https://codeofpoints.app/">codeofpoints.app</a></li>
+        <li><a href="https://github.com/danielgeri">github</a></li>
+      </ul>
+    </nav>
+
+    <!-- Physical beaded pull-chain emerging from the top-right browser edge -->
+    <button id="pull-chain" type="button" class="pull-chain" title="Pull to switch light / dark">
+      <span class="sr-only label-to-dark">Switch to dark mode</span>
+      <span class="sr-only label-to-light">Switch to light mode</span>
+      <svg class="pull-chain__svg" viewBox="0 0 22 108" aria-hidden="true">
+        <defs>
+          <linearGradient id="weightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color: var(--weight-top)" />
+            <stop offset="100%" style="stop-color: var(--weight-bot)" />
+          </linearGradient>
+          <clipPath id="belowCeiling">
+            <rect x="-12" y="1" width="46" height="160" />
+          </clipPath>
+        </defs>
+        <!-- Tiny brass/metal ceiling eyelet anchored flush to the top browser edge -->
+        <rect x="6.5" y="0" width="9" height="2.4" rx="1.2" class="pull-chain__bead" opacity="0.55" />
+        <g clip-path="url(#belowCeiling)">
+          <g class="pull-chain__cord">
+          <!-- Reserve beads tucked above y=0 emerge seamlessly when the chain is pulled down -->
+          <line x1="11" y1="-44" x2="11" y2="79" class="pull-chain__wire" />
+          <g class="pull-chain__beads">
+            <circle cx="11" cy="-38" r="1.65" class="pull-chain__bead" />
+            <circle cx="11" cy="-31" r="1.65" class="pull-chain__bead" />
+            <circle cx="11" cy="-24" r="1.65" class="pull-chain__bead" />
+            <circle cx="11" cy="-17" r="1.65" class="pull-chain__bead" />
+            <circle cx="11" cy="-10" r="1.65" class="pull-chain__bead" />
+            <circle cx="11" cy="-3" r="1.65" class="pull-chain__bead" />
+            <circle cx="11" cy="4" r="1.65" class="pull-chain__bead" />
+            <circle cx="11" cy="11" r="1.65" class="pull-chain__bead" />
+            <circle cx="11" cy="18" r="1.65" class="pull-chain__bead" />
+            <circle cx="11" cy="25" r="1.65" class="pull-chain__bead" />
+            <circle cx="11" cy="32" r="1.65" class="pull-chain__bead" />
+            <circle cx="11" cy="39" r="1.65" class="pull-chain__bead" />
+            <circle cx="11" cy="46" r="1.65" class="pull-chain__bead" />
+            <circle cx="11" cy="53" r="1.65" class="pull-chain__bead" />
+            <circle cx="11" cy="60" r="1.65" class="pull-chain__bead" />
+            <circle cx="11" cy="67" r="1.65" class="pull-chain__bead" />
+            <circle cx="11" cy="74" r="1.65" class="pull-chain__bead" />
+          </g>
+          <!-- Subtle specular glints on visible beads -->
+          <g class="pull-chain__hi">
+            <circle cx="10.4" cy="3.4" r="0.45" />
+            <circle cx="10.4" cy="17.4" r="0.45" />
+            <circle cx="10.4" cy="31.4" r="0.45" />
+            <circle cx="10.4" cy="45.4" r="0.45" />
+            <circle cx="10.4" cy="59.4" r="0.45" />
+            <circle cx="10.4" cy="73.4" r="0.45" />
+          </g>
+          <!-- Minimalist turned-metal cylindrical pull weight -->
+          <g class="pull-chain__weight">
+            <rect x="8.8" y="77.5" width="4.4" height="3.2" rx="1.4" class="pull-chain__bead" />
+            <rect x="6.8" y="80" width="8.4" height="19.5" rx="4.2" fill="url(#weightGrad)" />
+            <line x1="9.3" y1="83.8" x2="9.3" y2="95.6" stroke="var(--chain-hi)" stroke-width="1" stroke-linecap="round" opacity="0.42" />
+          </g>
+        </g>
+        </g>
+      </svg>
+    </button>
+
     <main>
       <h1 class="mark-heading">
         <button
@@ -223,37 +599,202 @@
 
     <script>
       (() => {
-        const mark = document.getElementById('wordmark');
-        if (!mark) return;
-
+        const metaScheme = document.querySelector('meta[name="color-scheme"]');
+        const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-        let fallbackTimer = null;
+        const mark = document.getElementById('wordmark');
+        const chain = document.getElementById('pull-chain');
 
-        function finishSweep() {
-          if (fallbackTimer !== null) {
-            clearTimeout(fallbackTimer);
-            fallbackTimer = null;
+        // Enable smooth room-lighting transitions after initial paint
+        requestAnimationFrame(() => {
+          document.documentElement.classList.add('is-ready');
+        });
+
+        /* ===================================================================
+           COLOR SCHEME ENGINE (two-state toggle: system default vs. override)
+           =================================================================== */
+        function getStoredScheme() {
+          try {
+            const v = localStorage.getItem('color-scheme');
+            return v === 'light' || v === 'dark' ? v : null;
+          } catch {
+            return null;
           }
-          mark.classList.remove('is-prism');
         }
 
-        function triggerPrism() {
-          finishSweep();
-          // Deterministic reflow so rapid repeated taps restart cleanly from the leading edge
-          void mark.offsetWidth;
-          mark.classList.add('is-prism');
-
-          const duration = reducedMotion.matches ? 2500 : 1500;
-          fallbackTimer = setTimeout(finishSweep, duration);
+        function getRenderedScheme() {
+          const stored = getStoredScheme();
+          if (stored) return stored;
+          return darkMedia.matches ? 'dark' : 'light';
         }
 
-        mark.addEventListener('animationend', finishSweep);
-        mark.addEventListener('click', triggerPrism);
+        function syncThemeColorMeta() {
+          const rendered = getRenderedScheme();
+          const color = rendered === 'dark' ? '#0d0d0e' : '#f9f8f5';
+          document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+            m.setAttribute('content', color);
+          });
+        }
 
-        // Play gently on initial load (stay calm at rest when reduced motion is enabled)
-        if (!reducedMotion.matches) {
-          requestAnimationFrame(() => {
-            setTimeout(triggerPrism, 160);
+        function applySchemeMeta(stored) {
+          if (metaScheme) metaScheme.content = stored ?? 'light dark';
+          syncThemeColorMeta();
+        }
+
+        function toggleColorScheme() {
+          const current = getRenderedScheme();
+          const target = current === 'dark' ? 'light' : 'dark';
+          const system = darkMedia.matches ? 'dark' : 'light';
+
+          try {
+            if (target === system) {
+              localStorage.removeItem('color-scheme');
+              applySchemeMeta(null);
+            } else {
+              localStorage.setItem('color-scheme', target);
+              applySchemeMeta(target);
+            }
+          } catch {
+            applySchemeMeta(target === system ? null : target);
+          }
+
+          if (typeof navigator !== 'undefined' && navigator.vibrate) {
+            navigator.vibrate(10);
+          }
+        }
+
+        // Keep browser bar color & cross-tab storage synced
+        syncThemeColorMeta();
+        darkMedia.addEventListener?.('change', syncThemeColorMeta);
+        window.addEventListener('storage', (e) => {
+          if (e.key === 'color-scheme') {
+            applySchemeMeta(getStoredScheme());
+          }
+        });
+
+        /* ===================================================================
+           WORDMARK PRISM SWEEP
+           =================================================================== */
+        if (mark) {
+          let fallbackTimer = null;
+
+          function finishSweep() {
+            if (fallbackTimer !== null) {
+              clearTimeout(fallbackTimer);
+              fallbackTimer = null;
+            }
+            mark.classList.remove('is-prism');
+          }
+
+          function triggerPrism() {
+            finishSweep();
+            void mark.offsetWidth;
+            mark.classList.add('is-prism');
+            fallbackTimer = setTimeout(finishSweep, reducedMotion.matches ? 2500 : 1500);
+          }
+
+          mark.addEventListener('animationend', finishSweep);
+          mark.addEventListener('click', triggerPrism);
+
+          if (!reducedMotion.matches) {
+            requestAnimationFrame(() => {
+              setTimeout(triggerPrism, 160);
+            });
+          }
+        }
+
+        /* ===================================================================
+           PHYSICAL PULL-CHAIN (TAP OR DRAG-DOWN TO PULL + SPRING SWAY)
+           =================================================================== */
+        if (chain) {
+          let pointerId = null;
+          let startY = 0;
+          let maxDelta = 0;
+          let toggledInDrag = false;
+          let suppressNextClick = false;
+          let swayTimer = null;
+
+          function playSway() {
+            if (reducedMotion.matches) return;
+            if (swayTimer !== null) clearTimeout(swayTimer);
+            chain.classList.remove('is-swaying');
+            void chain.offsetWidth;
+            chain.classList.add('is-swaying');
+            swayTimer = setTimeout(() => chain.classList.remove('is-swaying'), 1200);
+          }
+
+          function pullTapAnimation() {
+            if (reducedMotion.matches) {
+              toggleColorScheme();
+              return;
+            }
+            chain.style.setProperty('--pull-y', '24px');
+            setTimeout(() => {
+              toggleColorScheme();
+              chain.style.setProperty('--pull-y', '0px');
+              playSway();
+            }, 135);
+          }
+
+          chain.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            pointerId = e.pointerId;
+            startY = e.clientY;
+            maxDelta = 0;
+            toggledInDrag = false;
+            chain.classList.add('is-dragging');
+            chain.classList.remove('is-swaying');
+            chain.setPointerCapture?.(e.pointerId);
+          });
+
+          chain.addEventListener('pointermove', (e) => {
+            if (pointerId === null || e.pointerId !== pointerId) return;
+            const rawDelta = Math.max(0, e.clientY - startY);
+            if (rawDelta > maxDelta) maxDelta = rawDelta;
+
+            // Natural mechanical travel with gentle rubber-band tension past 26px
+            const travel = rawDelta <= 26 ? rawDelta : 26 + (rawDelta - 26) * 0.25;
+            chain.style.setProperty('--pull-y', `${Math.min(travel, 38).toFixed(1)}px`);
+
+            if (!toggledInDrag && rawDelta >= 18) {
+              toggledInDrag = true;
+              toggleColorScheme();
+            }
+          });
+
+          function releasePointer(e) {
+            if (pointerId === null || e.pointerId !== pointerId) return;
+            pointerId = null;
+            chain.classList.remove('is-dragging');
+            chain.releasePointerCapture?.(e.pointerId);
+
+            if (toggledInDrag) {
+              suppressNextClick = true;
+              chain.style.setProperty('--pull-y', '0px');
+              playSway();
+              setTimeout(() => {
+                suppressNextClick = false;
+              }, 260);
+            } else if (maxDelta > 6) {
+              // Released before detent threshold — spring gently back without toggling
+              suppressNextClick = true;
+              chain.style.setProperty('--pull-y', '0px');
+              playSway();
+              setTimeout(() => {
+                suppressNextClick = false;
+              }, 260);
+            } else {
+              // Clean tap — let click handler run smooth tap-pull animation
+              chain.style.setProperty('--pull-y', '0px');
+            }
+          }
+
+          chain.addEventListener('pointerup', releasePointer);
+          chain.addEventListener('pointercancel', releasePointer);
+
+          chain.addEventListener('click', () => {
+            if (suppressNextClick) return;
+            pullTapAnimation();
           });
         }
       })();
