@@ -339,7 +339,7 @@
       }
 
       .pull-chain.is-pulling .pull-chain__cord {
-        transition: transform 72ms cubic-bezier(0.2, 0.9, 0.3, 1);
+        transition: transform 92ms cubic-bezier(0.2, 0.9, 0.3, 1);
       }
 
       .pull-chain__wire {
@@ -715,16 +715,18 @@
           let pointerId = null;
           let startX = 0;
           let startY = 0;
+          let basePullY = 0;
           let maxDelta = 0;
           let toggledInDrag = false;
           let suppressNextClick = false;
           let pullTimer = null;
 
-          // Live physical state for spring retraction & pendulum sway
+          // Live physical state for mechanical recoil & pendulum sway
           let pullY = 0;
           let velY = 0;
           let angle = 0;
           let velAngle = 0;
+          let recoilImpacts = 0;
           let rafId = 0;
           let lastTime = 0;
 
@@ -745,17 +747,25 @@
             const dt = Math.min((now - lastTime) / 1000, 0.032);
             lastTime = now;
 
-            // Vertical retraction spring (snappy mechanical return)
-            const accY = -420 * pullY - 28 * velY;
+            // Coiled lamp-socket retraction spring with crisp ceiling-stop recoil
+            const accY = -460 * pullY - 10 * velY;
             velY += accY * dt;
             pullY += velY * dt;
-            if (pullY < -1.5) {
-              pullY = -1.5;
-              velY *= -0.25;
+
+            if (pullY <= 0 && velY < 0) {
+              const impactSpeed = -velY;
+              pullY = 0;
+              velY = impactSpeed * 0.44;
+              if (recoilImpacts === 0 && impactSpeed > 140) {
+                // Subtle angular kick when the weight snaps back against the ceiling stop
+                const dir = angle === 0 ? 1 : -Math.sign(angle);
+                velAngle += dir * Math.min(impactSpeed * 0.034, 34);
+              }
+              recoilImpacts += 1;
             }
 
-            // Pendulum angular spring around ceiling grommet
-            const accA = -135 * angle - 6.2 * velAngle;
+            // Pendulum angular spring around ceiling eyelet
+            const accA = -135 * angle - 5.8 * velAngle;
             velAngle += accA * dt;
             angle += velAngle * dt;
 
@@ -763,7 +773,7 @@
 
             const settled =
               Math.abs(pullY) < 0.08 &&
-              Math.abs(velY) < 0.5 &&
+              Math.abs(velY) < 2 &&
               Math.abs(angle) < 0.05 &&
               Math.abs(velAngle) < 0.35;
 
@@ -779,7 +789,7 @@
             }
           }
 
-          function launchSpringBack(extraAngleVel) {
+          function launchSpringBack() {
             if (reducedMotion.matches) {
               pullY = 0;
               angle = 0;
@@ -789,11 +799,7 @@
               return;
             }
             stopPhysics();
-            if (typeof extraAngleVel === 'number') {
-              velAngle += extraAngleVel;
-            } else if (Math.abs(angle) < 1.2) {
-              velAngle += 26;
-            }
+            recoilImpacts = 0;
             chain.classList.add('is-animating');
             lastTime = performance.now();
             rafId = requestAnimationFrame(stepPhysics);
@@ -807,7 +813,7 @@
             stopPhysics();
             if (pullTimer !== null) clearTimeout(pullTimer);
             chain.classList.add('is-pulling');
-            pullY = 24;
+            pullY = 54;
             angle = 0;
             renderChain();
 
@@ -816,9 +822,9 @@
               toggleColorScheme();
               chain.classList.remove('is-pulling');
               velY = 0;
-              velAngle = 28;
-              launchSpringBack(0);
-            }, 72);
+              velAngle = 0;
+              launchSpringBack();
+            }, 92);
           }
 
           // Block browser pull-to-refresh on touch devices while grabbing the chain
@@ -840,6 +846,7 @@
             pointerId = e.pointerId;
             startX = e.clientX;
             startY = e.clientY;
+            basePullY = Math.max(0, pullY);
             maxDelta = 0;
             toggledInDrag = false;
             velY = 0;
@@ -851,12 +858,12 @@
 
           chain.addEventListener('pointermove', (e) => {
             if (pointerId === null || e.pointerId !== pointerId) return;
-            const dy = Math.max(0, e.clientY - startY);
+            const dy = Math.max(0, basePullY + e.clientY - startY);
             const dx = e.clientX - startX;
             if (dy > maxDelta) maxDelta = dy;
 
-            // True 1:1 follow up to 44px, then progressive mechanical spring resistance up to 88px
-            pullY = dy <= 44 ? dy : Math.min(88, 44 + (dy - 44) * 0.42);
+            // Smooth 1:1 follow down to 54px, then taut mechanical resistance up to 92px
+            pullY = dy <= 54 ? dy : Math.min(92, 54 + (dy - 54) * 0.36);
 
             // Pivot naturally around the ceiling eyelet toward the user's finger
             if (!reducedMotion.matches) {
@@ -866,8 +873,8 @@
             }
             renderChain();
 
-            // Crisp mechanical detent at 28px pull triggers the light switch right in your hand
-            if (!toggledInDrag && pullY >= 28) {
+            // Deeper mechanical click detent near the bottom of the pull (52px)
+            if (!toggledInDrag && pullY >= 52) {
               toggledInDrag = true;
               toggleColorScheme();
             }
