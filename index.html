@@ -332,19 +332,12 @@
         }
       }
 
-      /* Inner moving assembly driven by 1:1 drag + damped spring physics */
-      .pull-chain__cord {
-        transform: translateY(var(--pull-y, 0px));
-        will-change: transform;
-      }
-
-      .pull-chain.is-pulling .pull-chain__cord {
-        transition: transform 92ms cubic-bezier(0.2, 0.9, 0.3, 1);
-      }
-
       .pull-chain__wire {
+        fill: none;
         stroke: var(--chain-wire);
         stroke-width: 1.15;
+        stroke-linecap: round;
+        stroke-linejoin: round;
         transition: stroke 120ms ease-out;
       }
 
@@ -365,7 +358,7 @@
       }
 
       @media (hover: hover) {
-        .pull-chain:not(.is-dragging):not(.is-pulling):not(.is-animating):hover .pull-chain__cord {
+        .pull-chain:not(.is-dragging):not(.is-pulling):not(.is-animating):hover .pull-chain__svg {
           transform: translateY(3px);
           transition: transform 150ms ease-out;
         }
@@ -526,67 +519,21 @@
             <stop offset="100%" style="stop-color: var(--weight-bot)" />
           </linearGradient>
           <clipPath id="belowCeiling">
-            <rect x="-32" y="1" width="86" height="240" />
+            <rect x="-80" y="1" width="182" height="260" />
           </clipPath>
         </defs>
-        <!-- Tiny brass/metal ceiling eyelet anchored flush to the top browser edge -->
+        <!-- Tiny metal ceiling eyelet anchored flush to the top browser edge -->
         <rect x="6.5" y="0" width="9" height="2.4" rx="1.2" class="pull-chain__bead" opacity="0.55" />
         <g clip-path="url(#belowCeiling)">
-          <g class="pull-chain__cord">
-            <!-- Deep reserve of beads tucked above y=0 so even a long 90px pull feeds cleanly out of the top edge -->
-            <line x1="11" y1="-116" x2="11" y2="79" class="pull-chain__wire" />
-            <g class="pull-chain__beads">
-              <circle cx="11" cy="-108" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="-101" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="-94" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="-87" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="-80" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="-73" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="-66" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="-59" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="-52" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="-45" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="-38" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="-31" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="-24" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="-17" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="-10" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="-3" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="4" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="11" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="18" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="25" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="32" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="39" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="46" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="53" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="60" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="67" r="1.65" class="pull-chain__bead" />
-              <circle cx="11" cy="74" r="1.65" class="pull-chain__bead" />
-            </g>
-            <!-- Specular glints across both visible and reserve beads -->
-            <g class="pull-chain__hi">
-              <circle cx="10.4" cy="-94.6" r="0.45" />
-              <circle cx="10.4" cy="-80.6" r="0.45" />
-              <circle cx="10.4" cy="-66.6" r="0.45" />
-              <circle cx="10.4" cy="-52.6" r="0.45" />
-              <circle cx="10.4" cy="-38.6" r="0.45" />
-              <circle cx="10.4" cy="-24.6" r="0.45" />
-              <circle cx="10.4" cy="-10.6" r="0.45" />
-              <circle cx="10.4" cy="3.4" r="0.45" />
-              <circle cx="10.4" cy="17.4" r="0.45" />
-              <circle cx="10.4" cy="31.4" r="0.45" />
-              <circle cx="10.4" cy="45.4" r="0.45" />
-              <circle cx="10.4" cy="59.4" r="0.45" />
-              <circle cx="10.4" cy="73.4" r="0.45" />
-            </g>
-          <!-- Minimalist turned-metal cylindrical pull weight -->
-          <g class="pull-chain__weight">
-            <rect x="8.8" y="77.5" width="4.4" height="3.2" rx="1.4" class="pull-chain__bead" />
-            <rect x="6.8" y="80" width="8.4" height="19.5" rx="4.2" fill="url(#weightGrad)" />
-            <line x1="9.3" y1="83.8" x2="9.3" y2="95.6" stroke="var(--chain-hi)" stroke-width="1" stroke-linecap="round" opacity="0.42" />
+          <!-- Dynamic coiling wire path & beads updated smoothly during drag and helical recoil -->
+          <path id="chain-wire" class="pull-chain__wire" d="M 11 1 L 11 79" />
+          <g id="chain-beads"></g>
+          <!-- Minimalist turned-metal cylindrical pull weight (origin at top collar 0,0) -->
+          <g id="chain-weight" class="pull-chain__weight" transform="translate(11 79)">
+            <rect x="-2.2" y="-1.5" width="4.4" height="3.2" rx="1.4" class="pull-chain__bead" />
+            <rect x="-4.2" y="1" width="8.4" height="19.5" rx="4.2" fill="url(#weightGrad)" />
+            <line x1="-1.7" y1="4.8" x2="-1.7" y2="16.6" stroke="var(--chain-hi)" stroke-width="1" stroke-linecap="round" opacity="0.42" />
           </g>
-        </g>
         </g>
       </svg>
     </button>
@@ -709,9 +656,35 @@
         }
 
         /* ===================================================================
-           PHYSICAL PULL-CHAIN (1:1 FINGER DRAG + TAP + SPRING PENDULUM PHYSICS)
+           PHYSICAL PULL-CHAIN (1:1 DRAG + HELICAL COILING RECOIL + PENDULUM)
            =================================================================== */
         if (chain) {
+          const SVG_NS = 'http://www.w3.org/2000/svg';
+          const wireEl = document.getElementById('chain-wire');
+          const beadsGroup = document.getElementById('chain-beads');
+          const weightEl = document.getElementById('chain-weight');
+
+          const REST_LEN = 78; // y=1 to y=79
+          const BEAD_STEP = 7;
+          const MAX_BEADS = 26;
+          const WIRE_SAMPLES = 48;
+
+          // Pre-create reusable bead + specular highlight elements (zero GC churn during animation)
+          const beadPool = [];
+          for (let i = 0; i < MAX_BEADS; i++) {
+            const c = document.createElementNS(SVG_NS, 'circle');
+            c.setAttribute('r', '1.65');
+            c.setAttribute('class', 'pull-chain__bead');
+            beadsGroup.appendChild(c);
+
+            const hi = document.createElementNS(SVG_NS, 'circle');
+            hi.setAttribute('r', '0.45');
+            hi.setAttribute('class', 'pull-chain__hi');
+            beadsGroup.appendChild(hi);
+
+            beadPool.push({ c, hi });
+          }
+
           let pointerId = null;
           let startX = 0;
           let startY = 0;
@@ -719,19 +692,92 @@
           let maxDelta = 0;
           let toggledInDrag = false;
           let suppressNextClick = false;
-          let pullTimer = null;
 
-          // Live physical state for mechanical recoil & pendulum sway
+          // Live physical state
           let pullY = 0;
           let velY = 0;
           let angle = 0;
           let velAngle = 0;
+          let coilAmp = 0;      // current helical coil radius (px)
+          let coilVel = 0;      // spring velocity on coil amplitude
+          let coilPhase = 0;    // traveling spiral wave phase (rad)
+          let coilDir = 1;      // alternates chirality each pull for organic playfulness
           let recoilImpacts = 0;
+          let tapAnim = null;   // active tap pull-down state
           let rafId = 0;
           let lastTime = 0;
 
+          // Evaluate parametric helical coil point along u in [0, 1]
+          function evalCordPoint(u, cordLen, amp, phase, dir) {
+            if (amp < 0.04) {
+              return { x: 11, y: 1 + u * cordLen, z: 0 };
+            }
+            // Pinned strictly at ceiling grommet (u=0), graceful bell across cord body
+            const env = Math.sin(Math.PI * Math.pow(u, 0.88));
+            // ~2.6 full coils at rest length, scaling smoothly with cord length
+            const turns = 2.55 * (cordLen / REST_LEN);
+            const theta = dir * (turns * Math.PI * 2 * u - phase);
+            const s = Math.sin(theta);
+            const c = Math.cos(theta);
+            return {
+              x: 11 + amp * env * s,
+              y: 1 + u * cordLen - amp * 0.72 * env * c,
+              z: c,
+            };
+          }
+
           function renderChain() {
-            chain.style.setProperty('--pull-y', `${pullY.toFixed(2)}px`);
+            const cordLen = Math.max(24, REST_LEN + pullY);
+            const amp = reducedMotion.matches ? 0 : Math.max(0, coilAmp);
+
+            // 1. Update continuous wire path
+            if (amp < 0.04) {
+              wireEl.setAttribute('d', `M 11 1 L 11 ${(1 + cordLen).toFixed(2)}`);
+            } else {
+              let d = 'M 11 1';
+              for (let i = 1; i <= WIRE_SAMPLES; i++) {
+                const p = evalCordPoint(i / WIRE_SAMPLES, cordLen, amp, coilPhase, coilDir);
+                d += ` L ${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
+              }
+              wireEl.setAttribute('d', d);
+            }
+
+            // 2. Position every bead anchored at fixed spacing upward from the bottom weight
+            for (let i = 0; i < MAX_BEADS; i++) {
+              const distFromBottom = 5 + i * BEAD_STEP;
+              const u = 1 - distFromBottom / cordLen;
+              const { c, hi } = beadPool[i];
+              if (u <= 0.015) {
+                c.style.display = 'none';
+                hi.style.display = 'none';
+              } else {
+                const p = evalCordPoint(u, cordLen, amp, coilPhase, coilDir);
+                c.style.display = '';
+                c.setAttribute('cx', p.x.toFixed(2));
+                c.setAttribute('cy', p.y.toFixed(2));
+                if (i % 2 === 0) {
+                  hi.style.display = '';
+                  hi.setAttribute('cx', (p.x - 0.55).toFixed(2));
+                  hi.setAttribute('cy', (p.y - 0.55).toFixed(2));
+                } else {
+                  hi.style.display = 'none';
+                }
+              }
+            }
+
+            // 3. Position & tilt the cylindrical pull weight to follow the bottom cord tangent
+            const tipY = 1 + cordLen;
+            let weightTilt = 0;
+            if (amp >= 0.04) {
+              const pPrev = evalCordPoint(0.92, cordLen, amp, coilPhase, coilDir);
+              const rawTilt = (Math.atan2(11 - pPrev.x, tipY - pPrev.y) * 180) / Math.PI;
+              weightTilt = Math.max(-24, Math.min(24, -rawTilt * 0.65));
+            }
+            weightEl.setAttribute(
+              'transform',
+              `translate(11 ${tipY.toFixed(2)}) rotate(${weightTilt.toFixed(2)})`
+            );
+
             chain.style.setProperty('--chain-angle', `${angle.toFixed(2)}deg`);
           }
 
@@ -740,6 +786,7 @@
               cancelAnimationFrame(rafId);
               rafId = 0;
             }
+            tapAnim = null;
             chain.classList.remove('is-animating');
           }
 
@@ -747,25 +794,61 @@
             const dt = Math.min((now - lastTime) / 1000, 0.032);
             lastTime = now;
 
-            // Coiled lamp-socket retraction spring with crisp ceiling-stop recoil
-            const accY = -460 * pullY - 10 * velY;
+            // Phase A: Fast taut pull-down when triggered by a tap
+            if (tapAnim) {
+              tapAnim.elapsed += dt;
+              const p = Math.min(1, tapAnim.elapsed / tapAnim.dur);
+              const ease = 1 - Math.pow(1 - p, 3);
+              pullY = tapAnim.fromY + (tapAnim.targetY - tapAnim.fromY) * ease;
+              coilAmp *= Math.max(0, 1 - dt * 18); // pull taut
+              renderChain();
+              if (p >= 1) {
+                const releaseDepth = pullY;
+                tapAnim = null;
+                toggleColorScheme();
+                kickCoilRecoil(releaseDepth);
+              }
+              rafId = requestAnimationFrame(stepPhysics);
+              return;
+            }
+
+            // Phase B: Coiled lamp-socket vertical retraction with lively ceiling-stop bounce
+            const accY = -440 * pullY - 9.5 * velY;
             velY += accY * dt;
             pullY += velY * dt;
 
             if (pullY <= 0 && velY < 0) {
               const impactSpeed = -velY;
               pullY = 0;
-              velY = impactSpeed * 0.44;
-              if (recoilImpacts === 0 && impactSpeed > 140) {
-                // Subtle angular kick when the weight snaps back against the ceiling stop
-                const dir = angle === 0 ? 1 : -Math.sign(angle);
-                velAngle += dir * Math.min(impactSpeed * 0.034, 34);
+              velY = impactSpeed * 0.48;
+              if (impactSpeed > 110) {
+                // Compression hit at top socket pumps fresh helical coil energy into the cord!
+                const boost = Math.min(impactSpeed * 0.014, 9.5);
+                coilVel += boost * 14;
+                if (recoilImpacts === 0) {
+                  const dir = angle === 0 ? coilDir : -Math.sign(angle);
+                  velAngle += dir * Math.min(impactSpeed * 0.036, 36);
+                }
               }
               recoilImpacts += 1;
             }
 
-            // Pendulum angular spring around ceiling eyelet
-            const accA = -135 * angle - 5.8 * velAngle;
+            // Phase C: Helical coil amplitude spring + traveling spiral phase
+            const accCoil = -115 * coilAmp - 8.2 * coilVel;
+            coilVel += accCoil * dt;
+            coilAmp += coilVel * dt;
+            if (coilAmp < 0) {
+              coilAmp = 0;
+              coilVel *= -0.3;
+            }
+            if (coilAmp > 12.5) {
+              coilAmp = 12.5;
+              coilVel *= 0.2;
+            }
+            coilPhase += dt * (20 + coilAmp * 1.1);
+
+            // Phase D: Damped pendulum sway around the ceiling grommet
+            const accA = -130 * angle - 5.4 * velAngle;
             velAngle += accA * dt;
             angle += velAngle * dt;
 
@@ -774,12 +857,16 @@
             const settled =
               Math.abs(pullY) < 0.08 &&
               Math.abs(velY) < 2 &&
+              coilAmp < 0.06 &&
+              Math.abs(coilVel) < 0.6 &&
               Math.abs(angle) < 0.05 &&
               Math.abs(velAngle) < 0.35;
 
             if (settled) {
               pullY = 0;
               velY = 0;
+              coilAmp = 0;
+              coilVel = 0;
               angle = 0;
               velAngle = 0;
               renderChain();
@@ -789,17 +876,30 @@
             }
           }
 
+          function kickCoilRecoil(releaseDepth) {
+            recoilImpacts = 0;
+            coilDir = -coilDir; // alternate curl handedness on each pull
+            // Immediate slack-whip coil burst scaled by how deeply the user pulled
+            const strength = Math.min(1, releaseDepth / 64);
+            coilAmp = Math.max(coilAmp, 3.2 * strength);
+            coilVel = 95 * strength;
+            coilPhase = 0.6;
+          }
+
           function launchSpringBack() {
             if (reducedMotion.matches) {
               pullY = 0;
               angle = 0;
+              coilAmp = 0;
               velY = 0;
               velAngle = 0;
+              coilVel = 0;
               renderChain();
               return;
             }
+            const releaseDepth = Math.max(0, pullY);
             stopPhysics();
-            recoilImpacts = 0;
+            kickCoilRecoil(releaseDepth);
             chain.classList.add('is-animating');
             lastTime = performance.now();
             rafId = requestAnimationFrame(stepPhysics);
@@ -811,20 +911,12 @@
               return;
             }
             stopPhysics();
-            if (pullTimer !== null) clearTimeout(pullTimer);
-            chain.classList.add('is-pulling');
-            pullY = 54;
-            angle = 0;
-            renderChain();
-
-            pullTimer = setTimeout(() => {
-              pullTimer = null;
-              toggleColorScheme();
-              chain.classList.remove('is-pulling');
-              velY = 0;
-              velAngle = 0;
-              launchSpringBack();
-            }, 92);
+            tapAnim = { fromY: pullY, targetY: 56, elapsed: 0, dur: 0.095 };
+            velY = 0;
+            velAngle = 0;
+            chain.classList.add('is-animating');
+            lastTime = performance.now();
+            rafId = requestAnimationFrame(stepPhysics);
           }
 
           // Block browser pull-to-refresh on touch devices while grabbing the chain
@@ -839,10 +931,6 @@
           chain.addEventListener('pointerdown', (e) => {
             if (e.button !== 0 && e.pointerType === 'mouse') return;
             stopPhysics();
-            if (pullTimer !== null) {
-              clearTimeout(pullTimer);
-              pullTimer = null;
-            }
             pointerId = e.pointerId;
             startX = e.clientX;
             startY = e.clientY;
@@ -851,9 +939,11 @@
             toggledInDrag = false;
             velY = 0;
             velAngle = 0;
+            coilAmp = 0;
+            coilVel = 0;
             chain.classList.add('is-dragging');
-            chain.classList.remove('is-pulling');
             chain.setPointerCapture?.(e.pointerId);
+            renderChain();
           });
 
           chain.addEventListener('pointermove', (e) => {
@@ -868,7 +958,7 @@
             // Pivot naturally around the ceiling eyelet toward the user's finger
             if (!reducedMotion.matches) {
               const pivotLen = 96 + pullY;
-              const deg = (-Math.atan2(dx, pivotLen) * 180) / Math.PI * 0.85;
+              const deg = ((-Math.atan2(dx, pivotLen) * 180) / Math.PI) * 0.85;
               angle = Math.max(-18, Math.min(18, deg));
             }
             renderChain();
@@ -893,9 +983,10 @@
                 suppressNextClick = false;
               }, 260);
             } else {
-              // Short clean tap — let the click handler perform the crisp tap-pull
+              // Short clean tap — let the click handler perform the crisp pull & coil recoil
               pullY = 0;
               angle = 0;
+              coilAmp = 0;
               renderChain();
             }
           }
@@ -907,6 +998,9 @@
             if (suppressNextClick) return;
             pullTapAnimation();
           });
+
+          // Initial straight Swiss plumb-line render
+          renderChain();
         }
       })();
     </script>
