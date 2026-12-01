@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex, follow" />
+    <title>404 — daniel.geri.io</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f9f8f5;
+        --ink: #141413;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d0d0e;
+          --ink: #f3f2ee;
+        }
+      }
+      html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      main {
+        min-height: 100dvh;
+        display: grid;
+        place-items: end;
+        padding: clamp(1.25rem, 4.5vw, 3.5rem);
+      }
+      a {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: clamp(2rem, 6.5vw, 4.5rem);
+        font-weight: 700;
+        letter-spacing: -0.044em;
+        line-height: 0.92;
+        color: var(--ink);
+        text-decoration: none;
+      }
+      a:hover {
+        opacity: 0.65;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="/">daniel.geri.io</a>
+    </main>
+  </body>
+</html>

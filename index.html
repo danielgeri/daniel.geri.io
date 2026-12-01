@@ -1,4 +1,262 @@
-<html>
-  <head>Welcome</head>
-  <body>Feel free to reach me at daniel@geri.io</body>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f9f8f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0e" media="(prefers-color-scheme: dark)" />
+
+    <title>daniel.geri.io</title>
+    <meta name="description" content="daniel.geri.io — personal page of Daniel Geri." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://daniel.geri.io/" />
+
+    <meta property="og:site_name" content="daniel.geri.io" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://daniel.geri.io/" />
+    <meta property="og:title" content="daniel.geri.io" />
+    <meta property="og:description" content="daniel.geri.io — personal page of Daniel Geri." />
+    <meta property="og:image" content="https://daniel.geri.io/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="daniel.geri.io in bold lowercase Helvetica with a subtle prismatic sweep" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="daniel.geri.io" />
+    <meta name="twitter:description" content="daniel.geri.io — personal page of Daniel Geri." />
+    <meta name="twitter:image" content="https://daniel.geri.io/og-image.png" />
+    <meta name="twitter:image:alt" content="daniel.geri.io in bold lowercase Helvetica with a subtle prismatic sweep" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://daniel.geri.io/#website",
+            "url": "https://daniel.geri.io/",
+            "name": "daniel.geri.io",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://daniel.geri.io/#person",
+            "name": "Daniel Geri",
+            "url": "https://daniel.geri.io/",
+            "sameAs": ["https://github.com/danielgeri"]
+          }
+        ]
+      }
+    </script>
+
+    <style>
+      :root {
+        color-scheme: light dark;
+
+        /* Warm gallery paper (light) */
+        --bg: #f9f8f5;
+        --ink: #141413;
+        --s0: #c83e4d;
+        --s1: #d47a2c;
+        --s2: #a8921f;
+        --s3: #2a8a6d;
+        --s4: #2d6bb5;
+        --s5: #6e4db8;
+        --s6: #b84488;
+        --focus-ring: #2d6bb5;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          /* Matte obsidian (dark) */
+          --bg: #0d0d0e;
+          --ink: #f3f2ee;
+          --s0: #f27d89;
+          --s1: #f4a96a;
+          --s2: #e6d373;
+          --s3: #6ad1ae;
+          --s4: #73b3f2;
+          --s5: #a68ef5;
+          --s6: #e38ac4;
+          --focus-ring: #73b3f2;
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: var(--bg);
+        color: var(--ink);
+      }
+
+      main {
+        min-height: 100svh;
+        min-height: 100dvh;
+        width: 100%;
+        display: grid;
+        place-items: end;
+        padding:
+          clamp(1.25rem, 4.5vw, 3.5rem)
+          calc(clamp(1.25rem, 4.5vw, 3.5rem) + env(safe-area-inset-right))
+          calc(clamp(1.25rem, 4.5vw, 3.5rem) + env(safe-area-inset-bottom))
+          calc(clamp(1.25rem, 4.5vw, 3.5rem) + env(safe-area-inset-left));
+      }
+
+      .mark-heading {
+        margin: 0;
+        line-height: 0.92;
+      }
+
+      .mark {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        margin: 0;
+        padding: 0.06em 0.02em;
+        cursor: pointer;
+        font-family: "Helvetica Neue", Helvetica, "Neue Haas Grotesk Display", Arial, sans-serif;
+        font-size: clamp(2.35rem, 7.6vw, 5.75rem);
+        font-weight: 700;
+        letter-spacing: -0.044em;
+        line-height: 0.92;
+        color: var(--ink);
+        white-space: nowrap;
+        text-rendering: geometricPrecision;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        border-radius: 6px;
+        outline-offset: 8px;
+      }
+
+      .mark:focus-visible {
+        outline: 2px solid var(--focus-ring);
+      }
+
+      /* Continuous Prismatic Sweep — optical light wave through bold Helvetica letterforms */
+      .mark.is-prism {
+        background-image: linear-gradient(
+          102deg,
+          var(--ink) 0%,
+          var(--ink) 31%,
+          var(--s0) 37%,
+          var(--s1) 42%,
+          var(--s2) 46%,
+          var(--s3) 50%,
+          var(--s4) 55%,
+          var(--s5) 60%,
+          var(--s6) 64%,
+          var(--ink) 70%,
+          var(--ink) 100%
+        );
+        background-size: 380% 100%;
+        background-position: 100% 0%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: prismSweep 1420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      /* Use oklab interpolation when supported to avoid neutral-endpoint tint shifts */
+      @supports (background-image: linear-gradient(in oklab, white, black)) {
+        .mark.is-prism {
+          background-image: linear-gradient(
+            102deg in oklab,
+            var(--ink) 0%,
+            var(--ink) 31%,
+            var(--s0) 37%,
+            var(--s1) 42%,
+            var(--s2) 46%,
+            var(--s3) 50%,
+            var(--s4) 55%,
+            var(--s5) 60%,
+            var(--s6) 64%,
+            var(--ink) 70%,
+            var(--ink) 100%
+          );
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .mark.is-prism {
+          animation-duration: 2400ms;
+          animation-timing-function: ease-in-out;
+        }
+      }
+
+      @keyframes prismSweep {
+        0% {
+          background-position: 100% 0%;
+        }
+        100% {
+          background-position: 0% 0%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 class="mark-heading">
+        <button
+          id="wordmark"
+          type="button"
+          class="mark"
+          aria-label="daniel.geri.io — tap to play rainbow shimmer"
+        >daniel.geri.io</button>
+      </h1>
+    </main>
+
+    <script>
+      (() => {
+        const mark = document.getElementById('wordmark');
+        if (!mark) return;
+
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let fallbackTimer = null;
+
+        function finishSweep() {
+          if (fallbackTimer !== null) {
+            clearTimeout(fallbackTimer);
+            fallbackTimer = null;
+          }
+          mark.classList.remove('is-prism');
+        }
+
+        function triggerPrism() {
+          finishSweep();
+          // Deterministic reflow so rapid repeated taps restart cleanly from the leading edge
+          void mark.offsetWidth;
+          mark.classList.add('is-prism');
+
+          const duration = reducedMotion.matches ? 2500 : 1500;
+          fallbackTimer = setTimeout(finishSweep, duration);
+        }
+
+        mark.addEventListener('animationend', finishSweep);
+        mark.addEventListener('click', triggerPrism);
+
+        // Play gently on initial load (stay calm at rest when reduced motion is enabled)
+        if (!reducedMotion.matches) {
+          requestAnimationFrame(() => {
+            setTimeout(triggerPrism, 160);
+          });
+        }
+      })();
+    </script>
+  </body>
 </html>

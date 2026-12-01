@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="prism" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c83e4d" />
+      <stop offset="25%" stop-color="#d47a2c" />
+      <stop offset="50%" stop-color="#2a8a6d" />
+      <stop offset="75%" stop-color="#2d6bb5" />
+      <stop offset="100%" stop-color="#b84488" />
+    </linearGradient>
+    <style>
+      .bg { fill: #f9f8f5; }
+      .ink { fill: #141413; }
+      @media (prefers-color-scheme: dark) {
+        .bg { fill: #0d0d0e; }
+        .ink { fill: #f3f2ee; }
+      }
+    </style>
+  </defs>
+  <rect class="bg" width="64" height="64" rx="14" />
+  <text
+    class="ink"
+    x="14"
+    y="46"
+    font-family="Helvetica Neue, Helvetica, Arial, sans-serif"
+    font-size="40"
+    font-weight="700"
+    letter-spacing="-2"
+  >d</text>
+  <circle cx="47" cy="42" r="4.6" fill="url(#prism)" />
+</svg>
