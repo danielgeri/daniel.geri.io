@@ -592,12 +592,27 @@
           syncThemeColorMeta();
         }
 
+        let pendingHaptic = null;
+
         function haptic(pattern) {
           try {
-            if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-              navigator.vibrate(pattern);
+            if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') {
+              return false;
             }
-          } catch {}
+            if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {
+              return false;
+            }
+            return Boolean(navigator.vibrate(pattern));
+          } catch {
+            return false;
+          }
+        }
+
+        function flushPendingHaptic() {
+          if (!pendingHaptic) return;
+          if (haptic(pendingHaptic)) {
+            pendingHaptic = null;
+          }
         }
 
         function toggleColorScheme() {
@@ -618,7 +633,12 @@
           }
 
           // Sculpted brass pull-chain double-click: brighter ascending for lights-on, softer for lights-off
-          haptic(target === 'light' ? [4, 22, 8] : [6, 26, 4]);
+          const pattern = target === 'light' ? [4, 22, 8] : [6, 26, 4];
+          if (!haptic(pattern)) {
+            // Chrome unlocks sticky user activation on pointerup/touchend, not pointermove:
+            // queue the click so the very first pull still snaps cleanly on release!
+            pendingHaptic = pattern;
+          }
         }
 
         // Keep browser bar color & cross-tab storage synced
@@ -980,6 +1000,7 @@
             pointerId = null;
             chain.classList.remove('is-dragging');
             chain.releasePointerCapture?.(e.pointerId);
+            flushPendingHaptic();
 
             if (toggledInDrag || maxDelta > 7) {
               suppressNextClick = true;
@@ -997,6 +1018,7 @@
           }
 
           chain.addEventListener('pointerup', releasePointer);
+          chain.addEventListener('touchend', flushPendingHaptic, { passive: true });
           chain.addEventListener('pointercancel', releasePointer);
 
           chain.addEventListener('click', () => {
