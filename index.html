@@ -592,6 +592,14 @@
           syncThemeColorMeta();
         }
 
+        function haptic(pattern) {
+          try {
+            if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+              navigator.vibrate(pattern);
+            }
+          } catch {}
+        }
+
         function toggleColorScheme() {
           const current = getRenderedScheme();
           const target = current === 'dark' ? 'light' : 'dark';
@@ -609,9 +617,8 @@
             applySchemeMeta(target === system ? null : target);
           }
 
-          if (typeof navigator !== 'undefined' && navigator.vibrate) {
-            navigator.vibrate(10);
-          }
+          // Sculpted brass pull-chain double-click: brighter ascending for lights-on, softer for lights-off
+          haptic(target === 'light' ? [4, 22, 8] : [6, 26, 4]);
         }
 
         // Keep browser bar color & cross-tab storage synced
@@ -823,6 +830,10 @@
                 if (recoilImpacts === 0) {
                   const dir = angle === 0 ? coilDir : -Math.sign(angle);
                   velAngle += dir * Math.min(impactSpeed * 0.022, 22);
+                  if (impactSpeed > 180) {
+                    // Whisper tap synced to the exact frame the weight kisses the ceiling stop
+                    haptic(4);
+                  }
                 }
               }
               recoilImpacts += 1;
