@@ -215,11 +215,11 @@
         -moz-osx-font-smoothing: grayscale;
       }
 
-      /* Crisp gallery lamp snap after first paint (no FOUC) */
+      /* Crisp gallery lamp snap synced to mechanical pull-chain click (no FOUC) */
       html.is-ready,
       html.is-ready body {
-        transition: background-color 120ms ease-out,
-                    color 120ms ease-out;
+        transition: background-color 85ms ease-out,
+                    color 85ms ease-out;
       }
 
       /* Screen-reader only utility */
@@ -592,26 +592,28 @@
           syncThemeColorMeta();
         }
 
-        let pendingHaptic = null;
+        let lastHapticAt = 0;
 
-        function haptic(pattern) {
-          try {
-            if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') {
-              return false;
-            }
-            if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {
-              return false;
-            }
-            return Boolean(navigator.vibrate(pattern));
-          } catch {
+        function canVibrateNow() {
+          if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') {
             return false;
           }
+          if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {
+            return false;
+          }
+          return true;
         }
 
-        function flushPendingHaptic() {
-          if (!pendingHaptic) return;
-          if (haptic(pendingHaptic)) {
-            pendingHaptic = null;
+        function haptic(pattern, minGapMs = 0) {
+          try {
+            if (!canVibrateNow()) return false;
+            const now = performance.now();
+            if (minGapMs > 0 && now - lastHapticAt < minGapMs) return false;
+            const ok = Boolean(navigator.vibrate(pattern));
+            if (ok) lastHapticAt = now;
+            return ok;
+          } catch {
+            return false;
           }
         }
 
@@ -619,6 +621,10 @@
           const current = getRenderedScheme();
           const target = current === 'dark' ? 'light' : 'dark';
           const system = darkMedia.matches ? 'dark' : 'light';
+
+          // Fire front-loaded haptic immediately alongside the theme flip so touch + visual land in lockstep
+          // Lights ON: crisp 10ms primary snap + subtle 6ms latch echo; Lights OFF: calmer single 8ms click
+          haptic(target === 'light' ? [10, 18, 6] : [8]);
 
           try {
             if (target === system) {
@@ -630,14 +636,6 @@
             }
           } catch {
             applySchemeMeta(target === system ? null : target);
-          }
-
-          // Sculpted brass pull-chain double-click: brighter ascending for lights-on, softer for lights-off
-          const pattern = target === 'light' ? [4, 22, 8] : [6, 26, 4];
-          if (!haptic(pattern)) {
-            // Chrome unlocks sticky user activation on pointerup/touchend, not pointermove:
-            // queue the click so the very first pull still snaps cleanly on release!
-            pendingHaptic = pattern;
           }
         }
 
@@ -717,6 +715,7 @@
           let basePullY = 0;
           let maxDelta = 0;
           let toggledInDrag = false;
+          let pendingReleaseToggle = false;
           let suppressNextClick = false;
 
           // Live physical state
@@ -830,6 +829,7 @@
                 tapAnim = null;
                 toggleColorScheme();
                 kickCoilRecoil(releaseDepth);
+                renderChain();
               }
               rafId = requestAnimationFrame(stepPhysics);
               return;
@@ -851,8 +851,8 @@
                   const dir = angle === 0 ? coilDir : -Math.sign(angle);
                   velAngle += dir * Math.min(impactSpeed * 0.022, 22);
                   if (impactSpeed > 180) {
-                    // Whisper tap synced to the exact frame the weight kisses the ceiling stop
-                    haptic(4);
+                    // Crisp 6ms stop-tap synced to ceiling kiss (min 60ms gap so it never clips the switch click)
+                    haptic([6], 60);
                   }
                 }
               }
@@ -962,6 +962,7 @@
             basePullY = Math.max(0, pullY);
             maxDelta = 0;
             toggledInDrag = false;
+            pendingReleaseToggle = false;
             velY = 0;
             velAngle = 0;
             coilAmp = 0;
@@ -989,9 +990,16 @@
             renderChain();
 
             // Deeper mechanical click detent near the bottom of the pull (52px)
-            if (!toggledInDrag && pullY >= 52) {
-              toggledInDrag = true;
-              toggleColorScheme();
+            if (!toggledInDrag && !pendingReleaseToggle && pullY >= 52) {
+              if (canVibrateNow() || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') {
+                // Sticky user activation is already unlocked — fire light + haptic in lockstep right here
+                toggledInDrag = true;
+                toggleColorScheme();
+              } else {
+                // First-ever drag before Chrome user activation: defer BOTH light flip & click to release
+                // so the visual switch and haptic stay 100% locked together instead of firing out of sync
+                pendingReleaseToggle = true;
+              }
             }
           });
 
@@ -1000,7 +1008,12 @@
             pointerId = null;
             chain.classList.remove('is-dragging');
             chain.releasePointerCapture?.(e.pointerId);
-            flushPendingHaptic();
+
+            if (pendingReleaseToggle) {
+              pendingReleaseToggle = false;
+              toggledInDrag = true;
+              toggleColorScheme();
+            }
 
             if (toggledInDrag || maxDelta > 7) {
               suppressNextClick = true;
@@ -1018,7 +1031,6 @@
           }
 
           chain.addEventListener('pointerup', releasePointer);
-          chain.addEventListener('touchend', flushPendingHaptic, { passive: true });
           chain.addEventListener('pointercancel', releasePointer);
 
           chain.addEventListener('click', () => {
