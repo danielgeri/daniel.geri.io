@@ -706,22 +706,19 @@
           let rafId = 0;
           let lastTime = 0;
 
-          // Evaluate parametric helical coil point along u in [0, 1]
+          // Evaluate a poised, subtle S-curve ripple along u in [0, 1]
           function evalCordPoint(u, cordLen, amp, phase, dir) {
-            if (amp < 0.04) {
-              return { x: 11, y: 1 + u * cordLen, z: 0 };
+            if (amp < 0.03) {
+              return { x: 11, y: 1 + u * cordLen };
             }
-            // Pinned strictly at ceiling grommet (u=0), graceful bell across cord body
-            const env = Math.sin(Math.PI * Math.pow(u, 0.88));
-            // ~2.6 full coils at rest length, scaling smoothly with cord length
-            const turns = 2.55 * (cordLen / REST_LEN);
+            // Pinned strictly at ceiling grommet (u=0) and weight collar (u=1)
+            const env = Math.sin(Math.PI * u);
+            // ~1.25 graceful S-waves along the cord — supple slack metal, never knotted loops
+            const turns = 1.25 * Math.min(1.35, cordLen / REST_LEN);
             const theta = dir * (turns * Math.PI * 2 * u - phase);
-            const s = Math.sin(theta);
-            const c = Math.cos(theta);
             return {
-              x: 11 + amp * env * s,
-              y: 1 + u * cordLen - amp * 0.72 * env * c,
-              z: c,
+              x: 11 + amp * env * Math.sin(theta),
+              y: 1 + u * cordLen - amp * 0.22 * env * Math.cos(theta),
             };
           }
 
@@ -764,13 +761,13 @@
               }
             }
 
-            // 3. Position & tilt the cylindrical pull weight to follow the bottom cord tangent
+            // 3. Position & subtly tilt the cylindrical pull weight along the bottom tangent
             const tipY = 1 + cordLen;
             let weightTilt = 0;
-            if (amp >= 0.04) {
-              const pPrev = evalCordPoint(0.92, cordLen, amp, coilPhase, coilDir);
+            if (amp >= 0.03) {
+              const pPrev = evalCordPoint(0.9, cordLen, amp, coilPhase, coilDir);
               const rawTilt = (Math.atan2(11 - pPrev.x, tipY - pPrev.y) * 180) / Math.PI;
-              weightTilt = Math.max(-24, Math.min(24, -rawTilt * 0.65));
+              weightTilt = Math.max(-9, Math.min(9, -rawTilt * 0.45));
             }
             weightEl.setAttribute(
               'transform',
@@ -811,43 +808,42 @@
               return;
             }
 
-            // Phase B: Coiled lamp-socket vertical retraction with lively ceiling-stop bounce
-            const accY = -440 * pullY - 9.5 * velY;
+            // Phase B: Composed lamp-socket retraction with crisp, weighted ceiling-stop rebound
+            const accY = -440 * pullY - 12 * velY;
             velY += accY * dt;
             pullY += velY * dt;
 
             if (pullY <= 0 && velY < 0) {
               const impactSpeed = -velY;
               pullY = 0;
-              velY = impactSpeed * 0.48;
-              if (impactSpeed > 110) {
-                // Compression hit at top socket pumps fresh helical coil energy into the cord!
-                const boost = Math.min(impactSpeed * 0.014, 9.5);
-                coilVel += boost * 14;
+              velY = impactSpeed * 0.34;
+              if (impactSpeed > 140) {
+                const boost = Math.min(impactSpeed * 0.008, 4.4);
+                coilVel += boost * 11;
                 if (recoilImpacts === 0) {
                   const dir = angle === 0 ? coilDir : -Math.sign(angle);
-                  velAngle += dir * Math.min(impactSpeed * 0.036, 36);
+                  velAngle += dir * Math.min(impactSpeed * 0.022, 22);
                 }
               }
               recoilImpacts += 1;
             }
 
-            // Phase C: Helical coil amplitude spring + traveling spiral phase
-            const accCoil = -115 * coilAmp - 8.2 * coilVel;
+            // Phase C: Subtle slack-wave ripple & calm decay back to a razor-straight plumb line
+            const accCoil = -145 * coilAmp - 13 * coilVel;
             coilVel += accCoil * dt;
             coilAmp += coilVel * dt;
             if (coilAmp < 0) {
               coilAmp = 0;
-              coilVel *= -0.3;
+              coilVel *= -0.15;
             }
-            if (coilAmp > 12.5) {
-              coilAmp = 12.5;
-              coilVel *= 0.2;
+            if (coilAmp > 4.6) {
+              coilAmp = 4.6;
+              coilVel *= 0.1;
             }
-            coilPhase += dt * (20 + coilAmp * 1.1);
+            coilPhase += dt * 11.5;
 
-            // Phase D: Damped pendulum sway around the ceiling grommet
-            const accA = -130 * angle - 5.4 * velAngle;
+            // Phase D: Calm, weighty pendulum settle around the ceiling grommet
+            const accA = -135 * angle - 7.2 * velAngle;
             velAngle += accA * dt;
             angle += velAngle * dt;
 
@@ -856,8 +852,8 @@
             const settled =
               Math.abs(pullY) < 0.08 &&
               Math.abs(velY) < 2 &&
-              coilAmp < 0.06 &&
-              Math.abs(coilVel) < 0.6 &&
+              coilAmp < 0.04 &&
+              Math.abs(coilVel) < 0.5 &&
               Math.abs(angle) < 0.05 &&
               Math.abs(velAngle) < 0.35;
 
@@ -877,12 +873,11 @@
 
           function kickCoilRecoil(releaseDepth) {
             recoilImpacts = 0;
-            coilDir = -coilDir; // alternate curl handedness on each pull
-            // Immediate slack-whip coil burst scaled by how deeply the user pulled
-            const strength = Math.min(1, releaseDepth / 64);
-            coilAmp = Math.max(coilAmp, 3.2 * strength);
-            coilVel = 95 * strength;
-            coilPhase = 0.6;
+            coilDir = -coilDir;
+            const strength = Math.min(1, releaseDepth / 68);
+            coilAmp = Math.max(coilAmp, 1.4 * strength);
+            coilVel = 52 * strength;
+            coilPhase = 0.4;
           }
 
           function launchSpringBack() {
