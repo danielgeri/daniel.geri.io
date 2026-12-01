@@ -215,11 +215,11 @@
         -moz-osx-font-smoothing: grayscale;
       }
 
-      /* Enable calm gallery room lighting transition only after first paint (no FOUC) */
+      /* Crisp gallery lamp snap after first paint (no FOUC) */
       html.is-ready,
       html.is-ready body {
-        transition: background-color 340ms cubic-bezier(0.22, 1, 0.36, 1),
-                    color 340ms cubic-bezier(0.22, 1, 0.36, 1);
+        transition: background-color 120ms ease-out,
+                    color 120ms ease-out;
       }
 
       /* Screen-reader only utility */
@@ -327,10 +327,14 @@
         }
       }
 
-      /* Inner moving assembly: extra beads sit at y < 0 so pulling draws them smoothly out of the top edge */
+      /* Inner moving assembly: crisp down-click + snappy mechanical spring return */
       .pull-chain__cord {
         transform: translateY(var(--pull-y, 0px));
-        transition: transform 420ms cubic-bezier(0.22, 1.4, 0.36, 1);
+        transition: transform 230ms cubic-bezier(0.18, 1.38, 0.32, 1);
+      }
+
+      .pull-chain.is-pulling .pull-chain__cord {
+        transition: transform 72ms cubic-bezier(0.2, 0.9, 0.3, 1);
       }
 
       .pull-chain.is-dragging .pull-chain__cord {
@@ -340,46 +344,46 @@
       .pull-chain__wire {
         stroke: var(--chain-wire);
         stroke-width: 1.15;
-        transition: stroke 320ms ease;
+        transition: stroke 120ms ease-out;
       }
 
       .pull-chain__bead {
         fill: var(--chain-bead);
-        transition: fill 320ms ease;
+        transition: fill 120ms ease-out;
       }
 
       .pull-chain__hi {
         fill: var(--chain-hi);
         opacity: 0.72;
-        transition: fill 320ms ease;
+        transition: fill 120ms ease-out;
       }
 
       .pull-chain__weight {
         filter: drop-shadow(0 2px 5px var(--weight-glow));
-        transition: filter 320ms ease;
+        transition: filter 120ms ease-out;
       }
 
       .pull-chain:hover .pull-chain__cord {
         transform: translateY(calc(var(--pull-y, 0px) + 3px));
       }
 
-      .pull-chain.is-dragging:hover .pull-chain__cord {
+      .pull-chain.is-dragging:hover .pull-chain__cord,
+      .pull-chain.is-pulling:hover .pull-chain__cord {
         transform: translateY(var(--pull-y, 0px));
       }
 
-      /* Subtle damped pendulum sway after release */
+      /* Brisk damped pendulum settle after mechanical release */
       @media (prefers-reduced-motion: no-preference) {
         .pull-chain.is-swaying {
-          animation: chainSway 1150ms cubic-bezier(0.22, 1, 0.36, 1);
+          animation: chainSway 660ms cubic-bezier(0.22, 1, 0.36, 1);
         }
       }
 
       @keyframes chainSway {
         0%   { transform: rotate(0deg); }
-        18%  { transform: rotate(2.4deg); }
-        40%  { transform: rotate(-1.7deg); }
-        62%  { transform: rotate(0.95deg); }
-        82%  { transform: rotate(-0.35deg); }
+        20%  { transform: rotate(2deg); }
+        45%  { transform: rotate(-1.3deg); }
+        70%  { transform: rotate(0.6deg); }
         100% { transform: rotate(0deg); }
       }
 
@@ -714,13 +718,15 @@
           let suppressNextClick = false;
           let swayTimer = null;
 
+          let pullTimer = null;
+
           function playSway() {
             if (reducedMotion.matches) return;
             if (swayTimer !== null) clearTimeout(swayTimer);
             chain.classList.remove('is-swaying');
             void chain.offsetWidth;
             chain.classList.add('is-swaying');
-            swayTimer = setTimeout(() => chain.classList.remove('is-swaying'), 1200);
+            swayTimer = setTimeout(() => chain.classList.remove('is-swaying'), 700);
           }
 
           function pullTapAnimation() {
@@ -728,12 +734,16 @@
               toggleColorScheme();
               return;
             }
-            chain.style.setProperty('--pull-y', '24px');
-            setTimeout(() => {
+            if (pullTimer !== null) clearTimeout(pullTimer);
+            chain.classList.add('is-pulling');
+            chain.style.setProperty('--pull-y', '22px');
+            pullTimer = setTimeout(() => {
+              pullTimer = null;
               toggleColorScheme();
+              chain.classList.remove('is-pulling');
               chain.style.setProperty('--pull-y', '0px');
               playSway();
-            }, 135);
+            }, 72);
           }
 
           chain.addEventListener('pointerdown', (e) => {
@@ -743,7 +753,7 @@
             maxDelta = 0;
             toggledInDrag = false;
             chain.classList.add('is-dragging');
-            chain.classList.remove('is-swaying');
+            chain.classList.remove('is-swaying', 'is-pulling');
             chain.setPointerCapture?.(e.pointerId);
           });
 
@@ -752,11 +762,11 @@
             const rawDelta = Math.max(0, e.clientY - startY);
             if (rawDelta > maxDelta) maxDelta = rawDelta;
 
-            // Natural mechanical travel with gentle rubber-band tension past 26px
-            const travel = rawDelta <= 26 ? rawDelta : 26 + (rawDelta - 26) * 0.25;
-            chain.style.setProperty('--pull-y', `${Math.min(travel, 38).toFixed(1)}px`);
+            // Natural mechanical travel with crisp rubber-band tension past 22px
+            const travel = rawDelta <= 22 ? rawDelta : 22 + (rawDelta - 22) * 0.22;
+            chain.style.setProperty('--pull-y', `${Math.min(travel, 34).toFixed(1)}px`);
 
-            if (!toggledInDrag && rawDelta >= 18) {
+            if (!toggledInDrag && rawDelta >= 14) {
               toggledInDrag = true;
               toggleColorScheme();
             }
