@@ -40,6 +40,16 @@
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
+    <!-- Google Tag (GTM-KD9CLKNP -> GA4 G-TP1MQLTGD7) -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KD9CLKNP"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+    </script>
+
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -617,7 +627,17 @@
           }
         }
 
-        function toggleColorScheme() {
+        function trackGaEvent(name, params) {
+          try {
+            const host = window.location.hostname;
+            if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]') return;
+            if (typeof window.gtag === 'function') {
+              window.gtag('event', name, params);
+            }
+          } catch {}
+        }
+
+        function toggleColorScheme(method) {
           const current = getRenderedScheme();
           const target = current === 'dark' ? 'light' : 'dark';
           const system = darkMedia.matches ? 'dark' : 'light';
@@ -637,6 +657,8 @@
           } catch {
             applySchemeMeta(target === system ? null : target);
           }
+
+          trackGaEvent('pull_chain_toggle', { theme: target, method: method || 'tap' });
         }
 
         // Keep browser bar color & cross-tab storage synced
@@ -670,7 +692,10 @@
           }
 
           mark.addEventListener('animationend', finishSweep);
-          mark.addEventListener('click', triggerPrism);
+          mark.addEventListener('click', () => {
+            triggerPrism();
+            trackGaEvent('prism_sweep', { trigger: 'tap' });
+          });
 
           if (!reducedMotion.matches) {
             requestAnimationFrame(() => {
@@ -994,7 +1019,7 @@
               if (canVibrateNow() || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') {
                 // Sticky user activation is already unlocked — fire light + haptic in lockstep right here
                 toggledInDrag = true;
-                toggleColorScheme();
+                toggleColorScheme('drag');
               } else {
                 // First-ever drag before Chrome user activation: defer BOTH light flip & click to release
                 // so the visual switch and haptic stay 100% locked together instead of firing out of sync
@@ -1012,7 +1037,7 @@
             if (pendingReleaseToggle) {
               pendingReleaseToggle = false;
               toggledInDrag = true;
-              toggleColorScheme();
+              toggleColorScheme('drag');
             }
 
             if (toggledInDrag || maxDelta > 7) {
