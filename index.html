@@ -15,8 +15,11 @@
     <meta name="theme-color" content="#f9f8f5" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0d0d0e" media="(prefers-color-scheme: dark)" />
 
-    <title>daniel.geri.io</title>
-    <meta name="description" content="daniel.geri.io — personal page and projects of Daniel Geri." />
+    <title>Daniel Geri — Interactive Web Tools, 3D Visualizers &amp; Transit Apps</title>
+    <meta
+      name="description"
+      content="Personal site and interactive projects of Daniel Geri: Code of Points gymnastics matrix, Should I Run to BART, Hereditary Spherocytosis 3D Atlas, and DisclosurePro."
+    />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://daniel.geri.io/" />
 
@@ -24,8 +27,11 @@
     <meta property="og:locale" content="en_US" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://daniel.geri.io/" />
-    <meta property="og:title" content="daniel.geri.io" />
-    <meta property="og:description" content="daniel.geri.io — personal page and projects of Daniel Geri." />
+    <meta property="og:title" content="Daniel Geri — Interactive Web Tools, 3D Visualizers &amp; Transit Apps" />
+    <meta
+      property="og:description"
+      content="Interactive projects by Daniel Geri: Code of Points gymnastics matrix, Should I Run to BART, Hereditary Spherocytosis 3D Atlas, and DisclosurePro."
+    />
     <meta property="og:image" content="https://daniel.geri.io/og-image.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -33,8 +39,11 @@
     <meta property="og:image:alt" content="daniel.geri.io in bold lowercase Helvetica with a subtle prismatic sweep" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="daniel.geri.io" />
-    <meta name="twitter:description" content="daniel.geri.io — personal page and projects of Daniel Geri." />
+    <meta name="twitter:title" content="Daniel Geri — Interactive Web Tools, 3D Visualizers &amp; Transit Apps" />
+    <meta
+      name="twitter:description"
+      content="Interactive projects by Daniel Geri: Code of Points, Should I Run to BART, Hereditary Spherocytosis 3D Atlas, and DisclosurePro."
+    />
     <meta name="twitter:image" content="https://daniel.geri.io/og-image.png" />
     <meta name="twitter:image:alt" content="daniel.geri.io in bold lowercase Helvetica with a subtle prismatic sweep" />
 
@@ -80,10 +89,14 @@
         /* Light gallery palette (default fallback) */
         --bg-light: #f9f8f5;
         --bg-dark: #0d0d0e;
+        --surface-light: rgba(20, 20, 19, 0.035);
+        --surface-dark: rgba(243, 242, 238, 0.055);
+        --border-light: rgba(20, 20, 19, 0.12);
+        --border-dark: rgba(243, 242, 238, 0.15);
         --ink-light: #141413;
         --ink-dark: #f3f2ee;
-        --muted-light: #64635e;
-        --muted-dark: #94938d;
+        --muted-light: #5c5b56;
+        --muted-dark: #9c9b95;
 
         --chain-wire-light: #8d8a82;
         --chain-wire-dark: #747066;
@@ -113,6 +126,8 @@
         --s6-dark: #e38ac4;
 
         --bg: var(--bg-light);
+        --surface: var(--surface-light);
+        --border: var(--border-light);
         --ink: var(--ink-light);
         --muted: var(--muted-light);
         --chain-wire: var(--chain-wire-light);
@@ -145,6 +160,8 @@
       @media (prefers-color-scheme: dark) {
         :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
           --bg: var(--bg-dark);
+          --surface: var(--surface-dark);
+          --border: var(--border-dark);
           --ink: var(--ink-dark);
           --muted: var(--muted-dark);
           --chain-wire: var(--chain-wire-dark);
@@ -166,6 +183,8 @@
 
       :root:has(> head > meta[name="color-scheme"][content="dark"]) {
         --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --border: var(--border-dark);
         --ink: var(--ink-dark);
         --muted: var(--muted-dark);
         --chain-wire: var(--chain-wire-dark);
@@ -188,6 +207,8 @@
       @supports (color: light-dark(white, black)) {
         :root {
           --bg: light-dark(var(--bg-light), var(--bg-dark));
+          --surface: light-dark(var(--surface-light), var(--surface-dark));
+          --border: light-dark(var(--border-light), var(--border-dark));
           --ink: light-dark(var(--ink-light), var(--ink-dark));
           --muted: light-dark(var(--muted-light), var(--muted-dark));
           --chain-wire: light-dark(var(--chain-wire-light), var(--chain-wire-dark));
@@ -246,51 +267,188 @@
       }
 
       /* =====================================================================
-         TOP-LEFT WHISPER-QUIET CORNER INDEX
+         SWISS GALLERY LAYOUT: ABOVE-THE-FOLD PROJECTS + CTA + WORDMARK
          ===================================================================== */
-      .corner-index {
-        position: fixed;
-        top: calc(var(--margin-edge) + env(safe-area-inset-top));
-        left: calc(var(--margin-edge) + env(safe-area-inset-left));
+      main {
+        min-height: 100svh;
+        min-height: 100dvh;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: clamp(2rem, 5vh, 3.5rem);
+        padding:
+          calc(var(--margin-edge) + env(safe-area-inset-top))
+          calc(var(--margin-edge) + env(safe-area-inset-right))
+          calc(var(--margin-edge) + env(safe-area-inset-bottom))
+          calc(var(--margin-edge) + env(safe-area-inset-left));
+      }
+
+      .hero-index {
+        max-width: min(31rem, calc(100% - 3.5rem));
+        display: flex;
+        flex-direction: column;
+        gap: 1.15rem;
         z-index: 10;
       }
 
-      .corner-index ul {
+      .hero-intro {
+        margin: 0;
+        font-size: clamp(0.95rem, 1.5vw, 1.0625rem);
+        line-height: 1.45;
+        letter-spacing: -0.015em;
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      .hero-intro span {
+        color: var(--muted);
+        font-weight: 400;
+      }
+
+      .project-list {
         list-style: none;
         margin: 0;
         padding: 0;
         display: flex;
         flex-direction: column;
-        gap: 0.42rem;
+        border-top: 1px solid var(--border);
       }
 
-      .corner-index a {
-        display: inline-block;
-        font-size: clamp(0.8125rem, 1.3vw, 0.875rem);
-        font-weight: 400;
-        letter-spacing: -0.01em;
-        line-height: 1.35;
-        color: var(--muted);
-        text-decoration: none;
-        padding: 0.08rem 0;
-        transition: color 180ms ease, transform 180ms ease;
-        border-radius: 3px;
-        outline-offset: 4px;
+      .project-list li {
+        border-bottom: 1px solid var(--border);
       }
 
-      .corner-index a:hover {
+      .project-link {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: baseline;
+        gap: 0.15rem 1rem;
+        padding: 0.62rem 0.25rem;
+        margin: 0 -0.25rem;
         color: var(--ink);
+        text-decoration: none;
+        border-radius: 6px;
+        transition: background-color 160ms ease, transform 160ms ease, color 160ms ease;
+        outline-offset: 2px;
+      }
+
+      .project-link:hover {
+        background-color: var(--surface);
       }
 
       @media (prefers-reduced-motion: no-preference) {
-        .corner-index a:hover {
-          transform: translateX(2px);
+        .project-link:hover .project-arrow {
+          transform: translate(2px, -2px);
         }
       }
 
-      .corner-index a:focus-visible {
-        color: var(--ink);
+      .project-link:focus-visible {
         outline: 2px solid var(--focus-ring);
+      }
+
+      .project-name {
+        font-size: clamp(0.875rem, 1.35vw, 0.95rem);
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        color: var(--ink);
+      }
+
+      .project-desc {
+        grid-column: 1;
+        font-size: clamp(0.78rem, 1.15vw, 0.84rem);
+        line-height: 1.4;
+        color: var(--muted);
+      }
+
+      .project-arrow {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-self: center;
+        font-size: 0.85rem;
+        color: var(--muted);
+        transition: transform 160ms ease, color 160ms ease;
+      }
+
+      .project-link:hover .project-arrow {
+        color: var(--ink);
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.55rem;
+      }
+
+      .cta-primary,
+      .cta-prompt {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: inherit;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        line-height: 1;
+        padding: 0.62rem 0.95rem;
+        border-radius: 999px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+        outline-offset: 3px;
+      }
+
+      .cta-primary {
+        background-color: var(--ink);
+        color: var(--bg);
+        border: 1px solid var(--ink);
+      }
+
+      .cta-primary:hover {
+        opacity: 0.86;
+      }
+
+      .cta-prompt {
+        appearance: none;
+        background-color: transparent;
+        color: var(--ink);
+        border: 1px solid var(--border);
+      }
+
+      .cta-prompt:hover {
+        background-color: var(--surface);
+        border-color: var(--muted);
+      }
+
+      .cta-primary:focus-visible,
+      .cta-prompt:focus-visible {
+        outline: 2px solid var(--focus-ring);
+      }
+
+      .pull-hint {
+        position: fixed;
+        top: 108px;
+        right: calc(var(--margin-edge) + env(safe-area-inset-right) - 6px);
+        z-index: 19;
+        font-size: 0.6875rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-transform: lowercase;
+        color: var(--muted);
+        pointer-events: none;
+        transition: opacity 320ms ease, transform 320ms ease;
+      }
+
+      .pull-hint.is-hidden {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+
+      @media (max-height: 460px) {
+        .pull-hint {
+          top: 80px;
+        }
       }
 
       /* =====================================================================
@@ -402,17 +560,12 @@
       /* =====================================================================
          BOTTOM-RIGHT MONUMENTAL POSTER WORDMARK + PRISM SWEEP
          ===================================================================== */
-      main {
-        min-height: 100svh;
-        min-height: 100dvh;
-        width: 100%;
-        display: grid;
-        place-items: end;
-        padding:
-          calc(var(--margin-edge) + env(safe-area-inset-top))
-          calc(var(--margin-edge) + env(safe-area-inset-right))
-          calc(var(--margin-edge) + env(safe-area-inset-bottom))
-          calc(var(--margin-edge) + env(safe-area-inset-left));
+      .mark-footer {
+        align-self: flex-end;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.25rem;
       }
 
       .mark-heading {
@@ -507,17 +660,6 @@
     </style>
   </head>
   <body>
-    <!-- Whisper-quiet Swiss corner index -->
-    <nav class="corner-index" aria-label="Projects and links">
-      <ul>
-        <li><a href="https://hs.geri.io/">hs.geri.io</a></li>
-        <li><a href="https://sirtb.geri.io/">sirtb.geri.io</a></li>
-        <li><a href="https://www.disclosurepro.ai/">disclosurepro.ai</a></li>
-        <li><a href="https://codeofpoints.app/">codeofpoints.app</a></li>
-        <li><a href="https://github.com/danielgeri">github</a></li>
-      </ul>
-    </nav>
-
     <!-- Physical beaded pull-chain emerging from the top-right browser edge -->
     <button id="pull-chain" type="button" class="pull-chain" title="Pull to switch light / dark">
       <span class="sr-only label-to-dark">Switch to dark mode</span>
@@ -547,16 +689,78 @@
         </g>
       </svg>
     </button>
+    <span id="pull-hint" class="pull-hint" aria-hidden="true">pull ↕</span>
 
     <main>
-      <h1 class="mark-heading">
-        <button
-          id="wordmark"
-          type="button"
-          class="mark"
-          aria-label="daniel.geri.io — tap to play rainbow shimmer"
-        >daniel.geri.io</button>
-      </h1>
+      <section class="hero-index" aria-labelledby="projects-heading">
+        <p class="hero-intro">
+          Daniel Geri — <span>interactive web tools, 3D visualizers, and Bay Area transit apps.</span>
+        </p>
+
+        <h2 id="projects-heading" class="sr-only">Featured projects</h2>
+        <nav aria-label="Projects and links">
+          <ul class="project-list">
+            <li>
+              <a class="project-link" href="https://codeofpoints.app/" data-project="codeofpoints">
+                <span class="project-name">codeofpoints.app</span>
+                <span class="project-desc">Interactive FIG 2025–2028 MAG &amp; WAG skill matrix &amp; live D-Score builder</span>
+                <span class="project-arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+            <li>
+              <a class="project-link" href="https://sirtb.geri.io/" data-project="sirtb">
+                <span class="project-name">sirtb.geri.io</span>
+                <span class="project-desc">Real-time BART pace predictor — walk, run, or sprint to the closest entrance</span>
+                <span class="project-arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+            <li>
+              <a class="project-link" href="https://hs.geri.io/" data-project="hs-atlas">
+                <span class="project-name">hs.geri.io</span>
+                <span class="project-desc">Interactive 3D red blood cell &amp; membrane protein atlas for hereditary spherocytosis</span>
+                <span class="project-arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+            <li>
+              <a class="project-link" href="https://www.disclosurepro.ai/" data-project="disclosurepro">
+                <span class="project-name">disclosurepro.ai</span>
+                <span class="project-desc">AI-assisted real estate disclosure review</span>
+                <span class="project-arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+            <li>
+              <a class="project-link" href="https://github.com/danielgeri" data-project="github">
+                <span class="project-name">github</span>
+                <span class="project-desc">Open-source code, tools, and experiments</span>
+                <span class="project-arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="hero-actions">
+          <a class="cta-primary" href="https://codeofpoints.app/" data-project="codeofpoints" data-cta="hero_primary">
+            Launch Code of Points →
+          </a>
+          <button id="btn-pull-prompt" type="button" class="cta-prompt">
+            Pull light switch
+          </button>
+          <button id="btn-prism-prompt" type="button" class="cta-prompt">
+            Play prism
+          </button>
+        </div>
+      </section>
+
+      <div class="mark-footer">
+        <h1 class="mark-heading">
+          <button
+            id="wordmark"
+            type="button"
+            class="mark"
+            aria-label="daniel.geri.io — tap to play rainbow shimmer"
+          >daniel.geri.io</button>
+        </h1>
+      </div>
     </main>
 
     <script>
@@ -566,6 +770,24 @@
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         const mark = document.getElementById('wordmark');
         const chain = document.getElementById('pull-chain');
+        const pullHint = document.getElementById('pull-hint');
+        const pullPromptBtn = document.getElementById('btn-pull-prompt');
+        const prismPromptBtn = document.getElementById('btn-prism-prompt');
+
+        function dismissPullHint() {
+          if (pullHint) pullHint.classList.add('is-hidden');
+        }
+
+        // Track project outbound clicks & hero CTA engagement in GA4
+        document.querySelectorAll('a[data-project]').forEach((link) => {
+          link.addEventListener('click', () => {
+            trackGaEvent('project_click', {
+              project: link.getAttribute('data-project') || 'unknown',
+              placement: link.getAttribute('data-cta') || 'project_list',
+              destination: link.getAttribute('href') || '',
+            });
+          });
+        });
 
         // Enable smooth room-lighting transitions after initial paint
         requestAnimationFrame(() => {
@@ -659,6 +881,7 @@
             applySchemeMeta(target === system ? null : target);
           }
 
+          dismissPullHint();
           trackGaEvent('pull_chain_toggle', { theme: target, method: method || 'tap' });
         }
 
@@ -697,6 +920,13 @@
             triggerPrism();
             trackGaEvent('prism_sweep', { trigger: 'tap' });
           });
+
+          if (prismPromptBtn) {
+            prismPromptBtn.addEventListener('click', () => {
+              triggerPrism();
+              trackGaEvent('prism_sweep', { trigger: 'hero_prompt' });
+            });
+          }
 
           if (!reducedMotion.matches) {
             requestAnimationFrame(() => {
@@ -1063,6 +1293,13 @@
             if (suppressNextClick) return;
             pullTapAnimation();
           });
+
+          if (pullPromptBtn) {
+            pullPromptBtn.addEventListener('click', () => {
+              dismissPullHint();
+              pullTapAnimation();
+            });
+          }
 
           // Initial straight Swiss plumb-line render
           renderChain();
